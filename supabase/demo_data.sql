@@ -1,6 +1,6 @@
 -- Sample data for testing the live app, so the community, polls, gossip and events are not empty.
 -- Run this ONCE in the Supabase SQL editor (project haven). It is safe to run again: it does nothing if the sample members already exist.
--- It adds: 8 sample members (pen names only, phone numbers starting 254799000), 10 community posts with comments and supports, 3 gossip posts,
+-- It adds: 8 sample members (pen names only, phone numbers starting 254799), 10 community posts with comments and supports, 3 gossip posts,
 -- 2 polls with votes, and 3 community events. The therapists, help articles and group chats are already in the service, and Watch needs a real
 -- video, which you add yourself in the staff dashboard (Episodes).
 -- To take it all out before launch, run supabase/demo_data_remove.sql.
@@ -8,7 +8,7 @@
 do $$
 declare
   ids uuid[] := '{}';
-  names text[] := array['BlueHeron', 'GentleFern', 'QuietPine', 'WanderingStar', 'HopefulLake', 'WarmBaobab', 'SoftRiver', 'CalmAcacia'];
+  names text[] := array['BlueHeron', 'GentleFern', 'QuietPine', 'WanderingStar', 'MorningDove', 'WarmBaobab', 'SoftRiver', 'CalmAcacia'];
   avatars text[] := array['drop', 'fern', 'pine', 'star', 'wave', 'sun', 'wave', 'leaf'];
   topics text[];
   u uuid;
@@ -41,7 +41,7 @@ begin
       values (u, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '254799' || lpad(i::text, 6, '0'), now() - make_interval(days => 20 + i), now());
     perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated', 'aal', 'aal2')::text, true);
     set local role authenticated;
-    r := public.register_member('Sample Member', date '1996-04-04', null, names[i], avatars[i], array['English'], array[]::text[], 'v1');
+    r := public.register_member('Sample Member', date '1996-04-04', null::text, names[i], avatars[i]::public.avatar_kind, array['English'], array[]::text[], 'v1'::text);
     reset role;
     if r ->> 'ok' is distinct from 'true' then raise exception 'Could not add sample member %: %', i, r::text; end if;
     update public.accounts set has_posted_before = true where account_id = u;
