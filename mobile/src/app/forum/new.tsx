@@ -9,7 +9,7 @@ import { Screen, TopBar } from '@/components/Layout'
 import { Sheet } from '@/components/Sheet'
 import { showToast } from '@/store/toast'
 import { cleanOptions, POLL_LIMITS, validatePoll } from '@/lib/polls'
-import { GOSSIP_SPACE } from '@/lib/gossip'
+import { GOSSIP_SPACE, TALK_NAME } from '@/lib/gossip'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { describeDetail, detectBlockedContent, detectDistress, detectIdentifyingDetails, explainBlock } from '@/lib/safety'
@@ -44,7 +44,7 @@ export default function NewPost() {
   const details = detectIdentifyingDetails(all)
   const distress = detectDistress(all).level
 
-  // A poll can go at the bottom of a community or gossip post, not a support-space post.
+  // A poll can go at the bottom of a community or latest-talk post, not a support-space post.
   const pollAllowed = !space || space.id === GOSSIP_SPACE
   const pollProblem = withPoll && pollAllowed ? validatePoll(question, options, space?.id === GOSSIP_SPACE) : null
   const pollReady = !withPoll || !pollAllowed || (question.trim().length >= POLL_LIMITS.minQuestion && cleanOptions(options).length >= POLL_LIMITS.minOptions && !pollProblem)
@@ -88,6 +88,13 @@ export default function NewPost() {
         </Banner>
       ) : (
         <>
+          <Text variant="small" muted>
+            What are you sharing?
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Chip testID="post-kind-post" label="A post" selected />
+            <Chip testID="post-kind-talk" label={TALK_NAME} onPress={() => replace('/gossip/new')} />
+          </View>
           <Text variant="small" muted>
             Topic
           </Text>

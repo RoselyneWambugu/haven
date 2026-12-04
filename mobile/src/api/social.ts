@@ -455,7 +455,7 @@ export const forum = {
     const a = getDb().account
     const post = getDb().posts.find((p) => p.id === postId)
     if (!a || !post) return { ok: false, error: 'That post is gone.' }
-    if (isGossip(post)) return { ok: false, error: 'Gossip takes reactions, not replies.', code: 'gossip' }
+    if (isGossip(post)) return { ok: false, error: 'The latest talk takes reactions, not replies.', code: 'gossip' }
     if (isPoll(post)) return { ok: false, error: 'Polls take votes, not replies.', code: 'gossip' }
     const gate = requirePlan('The community')
     if (gate) return gate as Res<{ comment: ForumComment }>

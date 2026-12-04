@@ -50,7 +50,7 @@ export function planIncludes(plan: Pick<PlanCfg, 'entitlements'>): string[] {
   const e = plan.entitlements
   const out = [
     `Peer chat: match with people who share your language, up to ${MAX_PEER_CHATS} chats at a time`,
-    'Community: posts, gossip, polls and events',
+    'Community: posts, the latest talk, polls and events',
     'Support spaces and group chats with a therapist',
     e.therapistDiscountPct > 0 ? `Therapist sessions at ${e.therapistDiscountPct}% off` : 'Book sessions with a verified therapist',
   ]

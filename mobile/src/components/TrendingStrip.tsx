@@ -6,7 +6,7 @@ import { Card } from './Surfaces'
 import { Text } from './Text'
 import type { ForumPost } from '@/api'
 import { go } from '@/lib/nav'
-import { isGossip } from '@/lib/gossip'
+import { topicLabel } from '@/lib/gossip'
 import { TRENDING_RULES, trendingReason } from '@/lib/trending'
 import { colors } from '@/theme'
 
@@ -45,7 +45,7 @@ export function TrendingStrip({ posts }: { posts: ForumPost[] }) {
                 {p.title}
               </Text>
               <Text variant="caption" muted>
-                {isGossip(p) ? 'Gossip · ' : `${p.topic} · `}
+                {topicLabel(p)} · 
                 {trendingReason(p)}
               </Text>
             </View>

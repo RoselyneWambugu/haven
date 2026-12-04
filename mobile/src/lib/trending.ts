@@ -1,5 +1,5 @@
 import type { CommunityEvent, ForumPost } from '@/api/types'
-import { isGossip } from './gossip'
+import { isGossip, topicLabel } from './gossip'
 import { isPoll } from './polls'
 import { isLive, isOver } from './events'
 
@@ -116,7 +116,7 @@ export function searchCommunity(query: string, src: { posts: ForumPost[]; events
   const muted = src.muted ?? []
   const visible = src.posts
     .filter((p) => (!p.space || isGossip(p) || isPoll(p)) && p.status !== 'hidden' && !hidden.includes(p.id) && !muted.includes(p.authorKey) && (p.status === 'published' || p.mine))
-    .filter((p) => hit(`${p.title} ${p.body} ${p.topic}`, terms))
+    .filter((p) => hit(`${p.title} ${p.body} ${topicLabel(p)}`, terms))
     .sort((a, b) => b.createdAt - a.createdAt)
   const events = src.events
     .filter((e) => isLive(e) && !e.cancelled && !isOver(e, now) && hit(`${e.title} ${e.blurb} ${e.kind} ${e.host} ${e.place}`, terms))

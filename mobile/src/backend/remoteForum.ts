@@ -172,7 +172,7 @@ export const remoteForum = {
 
   async comment(postId: string, text: string): Promise<Res<{ comment: ForumComment }>> {
     const post = getDb().posts.find((x) => x.id === postId)
-    if (post && isGossip(post)) return { ok: false, error: 'Gossip takes reactions, not replies.', code: 'gossip' }
+    if (post && isGossip(post)) return { ok: false, error: 'The latest talk takes reactions, not replies.', code: 'gossip' }
     if (post && isPoll(post)) return { ok: false, error: 'Polls take votes, not replies.', code: 'gossip' }
     const gate = needsPlan()
     if (gate) return gate as Res<{ comment: ForumComment }>

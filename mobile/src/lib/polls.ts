@@ -2,13 +2,13 @@ import type { ForumPost, PollState } from '@/api/types'
 import { detectNames, explainNames } from './gossip'
 import { detectBlockedContent, explainBlock } from './safety'
 
-/** A poll is a post in one built-in room (like Gossip), so it stays out of the general feed. */
+/** A poll is a post in one built-in room (like the latest talk), so it stays out of the general feed. */
 export const POLL_SPACE = 'polls'
 export const POLL_TOPIC = 'Polls'
 export const POLL_DAYS = 7
 export const POLL_LIMITS = { minQuestion: 10, maxQuestion: 120, minOptions: 2, maxOptions: 4, maxOption: 40 }
 
-/** A post (community or gossip) can carry one poll at its bottom. Polls, support-space posts and posts that already have one can't. */
+/** A post (community or the latest talk) can carry one poll at its bottom. Polls, support-space posts and posts that already have one can't. */
 export const canAddPoll = (p: Pick<ForumPost, 'space' | 'poll'>): boolean => !p.poll && (!p.space || p.space === 'gossip')
 
 export const isPoll = (p: Pick<ForumPost, 'space'>): boolean => p.space === POLL_SPACE

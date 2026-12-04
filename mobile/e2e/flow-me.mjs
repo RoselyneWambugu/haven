@@ -143,7 +143,7 @@ await step('my-plan', async () => {
   await tid('plan-hero').waitFor()
   const t = await page.locator('body').innerText()
   if (!/days left/.test(t)) throw new Error('the days left should show')
-  if (!/What your plan includes/.test(t) || !/Community: posts, gossip, polls and events/.test(t)) throw new Error('what the plan includes should show')
+  if (!/What your plan includes/.test(t) || !/Community: posts, the latest talk, polls and events/.test(t)) throw new Error('what the plan includes should show')
   if (!/Recent payments/.test(t) || !/receipt/i.test(t)) throw new Error('recent payments with a receipt should show')
   await shot('53b-plan')
   await tid('plan-renew').click()

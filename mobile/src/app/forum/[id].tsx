@@ -21,7 +21,7 @@ import { detectBlockedContent, explainBlock } from '@/lib/safety'
 import { useDb } from '@/store/db'
 import type { ReportReason } from '@/api'
 import { colors } from '@/theme'
-import { isGossip } from '@/lib/gossip'
+import { isGossip, topicLabel } from '@/lib/gossip'
 import { isPoll } from '@/lib/polls'
 import { PollCard, PostPoll } from '@/components/PollCard'
 
@@ -118,7 +118,7 @@ export default function PostDetail() {
           </View>
         </PersonTap>
         <Text variant="caption" muted style={{ flex: 1 }}>
-          {relative(post.createdAt, now())} · {post.topic}
+          {relative(post.createdAt, now())} · {topicLabel(post)}
         </Text>
       </View>
       {isPoll(post) && post.poll ? <PollCard post={post} open={false} /> : <Text variant="title">{post.title}</Text>}
@@ -154,7 +154,7 @@ export default function PostDetail() {
       ) : null}
       {isGossip(post) ? (
         <Banner testID="gossip-no-replies" tone="green" icon="shield">
-          Gossip takes reactions, not replies. If a post names someone or is cruel, report it from the menu.
+          The latest talk takes reactions, not replies. If a post names someone or is cruel, report it from the menu.
         </Banner>
       ) : null}
       {isGossip(post) || isPoll(post) ? null : <Text variant="h3">{post.comments.length ? `${post.comments.length} comment${post.comments.length === 1 ? '' : 's'}` : 'No comments yet'}</Text>}

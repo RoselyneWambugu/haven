@@ -12,7 +12,7 @@ import { useDb } from '@/store/db'
 
 /**
  * Wraps a pen name or avatar so a tap opens a light card: avatar, pen name, how long they have been here (to the month), and Mute or Report.
- * It never shows posts, gossip or chats, so nobody can be profiled. Not shown for your own name, a therapist, or anything in Gossip.
+ * It never shows posts, the latest talk or chats, so nobody can be profiled. Not shown for your own name, a therapist, or anything in The latest talk.
  */
 export function PersonTap({ name, avatar, authorKey, onReport, onMuted, children, disabled }: {
   name: string
@@ -49,7 +49,7 @@ export function PersonTap({ name, avatar, authorKey, onReport, onMuted, children
           <Text variant="h3">{name}</Text>
           {since !== null ? <Text variant="small" muted>{sinceLabel(since, now())}</Text> : null}
           <Text variant="caption" muted style={{ textAlign: 'center' }}>
-            Echo keeps people unlinked, so you can’t see someone’s posts, gossip or chats here.
+            Echo keeps people unlinked, so you can’t see someone’s posts, the latest talk or chats here.
           </Text>
         </View>
         <Button

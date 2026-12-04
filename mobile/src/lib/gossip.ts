@@ -1,15 +1,21 @@
 import type { ForumPost } from '@/api/types'
 
-/** Gossip is a section of the community. A gossip post is a post in this one built-in room, so it stays out of the general feed. */
+/** “The latest talk” is part of the community feed. Its posts live in this one built-in room (called gossip inside the app), so they take reactions, not replies, and names are refused. */
 export const GOSSIP_SPACE = 'gossip'
 export const GOSSIP_TOPIC = 'Gossip'
+/** What members see: the room is never called gossip on screen. */
+export const TALK_NAME = 'The latest talk'
+export const TALK_TITLE = 'The latest talk, kept kind'
+
+/** The topic as shown on a post: latest-talk posts say so instead of their stored topic. */
+export const topicLabel = (p: Pick<ForumPost, 'space' | 'topic'>): string => (p.space === GOSSIP_SPACE ? TALK_NAME : p.topic)
 
 export const isGossip = (p: Pick<ForumPost, 'space'>): boolean => p.space === GOSSIP_SPACE
 
 export const GOSSIP_RULES = [
   'No names of real people. Say “a neighbour”, “someone at work”, “a friend of a friend”.',
   'No phone numbers, links or addresses, and nothing that points to one person.',
-  'Gossip is for the latest talk, not for attacking anyone. Posts that do are removed.',
+  'The latest talk is for what people are saying, not for attacking anyone. Posts that do are removed.',
 ]
 
 /** Words that start with a capital but are not a person: days, months, places, brands and common words. Kept in step with the server's list. */
@@ -44,7 +50,7 @@ export function explainNames(names: string[]): string {
   return `That looks like a name (${list}). Leave names out, so nobody can be pointed at. Say “a neighbour” or “someone at work” instead.`
 }
 
-/** Gossip as it is shown: live posts, plus the member's own that are still being checked. Newest first. */
+/** The latest talk as it is shown: live posts, plus the member's own that are still being checked. Newest first. */
 export function gossipFeed(posts: ForumPost[], hidden: string[] = [], muted: string[] = []): ForumPost[] {
   return posts
     .filter((p) => isGossip(p) && p.status !== 'hidden' && !hidden.includes(p.id) && !muted.includes(p.authorKey) && (p.status === 'published' || p.mine))

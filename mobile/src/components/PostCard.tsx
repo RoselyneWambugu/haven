@@ -9,7 +9,7 @@ import { Text } from './Text'
 import { now } from '@/lib/clock'
 import { relative } from '@/lib/time'
 import { go } from '@/lib/nav'
-import { isGossip } from '@/lib/gossip'
+import { isGossip, topicLabel } from '@/lib/gossip'
 import type { ForumPost } from '@/api'
 import { colors } from '@/theme'
 
@@ -29,7 +29,7 @@ export function PostCard({ post, showTopic = true }: { post: ForumPost; showTopi
           {relative(post.createdAt, now())}
         </Text>
         <View style={{ flex: 1 }} />
-        {showTopic ? <Badge label={post.topic} tone="plain" /> : null}
+        {showTopic ? <Badge label={topicLabel(post)} tone="plain" /> : null}
       </View>
       <Text variant="h3" style={{ marginTop: 10 }}>
         {post.title}

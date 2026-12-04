@@ -11,7 +11,7 @@ import { detectBlockedContent, explainBlock } from '@/lib/safety'
 import { replace } from '@/lib/nav'
 import { useDb } from '@/store/db'
 
-/** Share a piece of gossip. Names are stopped before it is sent, and so are contact details. Everyone can react; nobody can reply. */
+/** Share the latest talk. Names are stopped before it is sent, and so are contact details. Everyone can react; nobody can reply. */
 export default function NewGossip() {
   const first = useDb((s) => !s.account?.hasPostedBefore)
   const plan = usePlan()
@@ -37,11 +37,11 @@ export default function NewGossip() {
     <Screen
       testID="gossip-new-screen"
       keyboard
-      header={<TopBar back title="Share gossip" />}
+      header={<TopBar back title="Share the latest talk" />}
       footer={<Button testID="gossip-submit" label="Share" disabled={!plan || !forumOn || !title.trim() || body.trim().length < 10} onPress={share} />}
     >
-      {!plan ? <PlanGate what="Sharing gossip" /> : null}
-      <Banner tone="green" icon="shield" title="Before you share">
+      {!plan ? <PlanGate what="Sharing the latest talk" /> : null}
+      <Banner tone="green" icon="shield" title="The latest talk, kept kind">
         {GOSSIP_RULES.join(' ')}
       </Banner>
       <Field testID="gossip-title" label="The headline" value={title} onChangeText={(v) => { setTitle(v); setError(null) }} maxLength={90} />
