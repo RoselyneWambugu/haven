@@ -22,17 +22,21 @@ const STATE = () => ({
   revealed: ['C-r:abc:e0'],
 })
 
-interface Script { replies?: Record<string, unknown>; verify?: boolean }
+interface Script { replies?: Record<string, unknown>; verify?: boolean; invite?: unknown }
 
 function fake(script: Script = {}) {
   const calls: { name: string; args?: Record<string, unknown> }[] = []
   const auth = { signedOut: 0, otps: [] as string[] }
+  const invites: { fn: string; body: unknown }[] = []
   setClient({
     auth: {
       signInWithOtp: async ({ phone }: { phone: string }) => (auth.otps.push(phone), { error: null }),
       verifyOtp: async () => ({ error: script.verify === false ? { message: 'bad' } : null }),
       signOut: async () => ((auth.signedOut += 1), { error: null }),
       getSession: async () => ({ data: { session: {} } }),
+    },
+    functions: {
+      invoke: async (fn: string, o?: { body?: unknown }) => (invites.push({ fn, body: o?.body }), { data: script.invite ?? { ok: true, sent: 1 }, error: null }),
     },
     rpc: async (name: string, args?: Record<string, unknown>) => {
       calls.push({ name, args })
@@ -41,7 +45,7 @@ function fake(script: Script = {}) {
       return { data: { ok: true }, error: null }
     },
   } as unknown as SupabaseClient)
-  return { calls, auth }
+  return { calls, auth, invites }
 }
 
 beforeEach(() => {
@@ -213,6 +217,41 @@ describe('linking therapists and staff by email', () => {
     expect(f.calls.find((c) => c.name === 'admin_add_staff_email')?.args).toEqual({ p_name: 'E. Email', p_role: 'moderator', p_email: 'mod@example.com' })
     await remoteAdmin.cancelInvite('E. Email')
     expect(f.calls.some((c) => c.name === 'admin_cancel_invite')).toBe(true)
+  })
+})
+
+describe('staff invitation emails', () => {
+  it('emails the new person right away when no second Admin is needed', async () => {
+    const f = fake({ replies: { admin_add_staff_email: { ok: true, proposed: false } } })
+    expect(await remoteAdmin.addStaffEmail('E. Email', 'moderator', 'mod@example.com')).toEqual({ ok: true, value: { proposed: false } })
+    expect(f.invites).toEqual([{ fn: 'staff-invite', body: { name: null } }])
+  })
+
+  it('waits to email until a second Admin approves, then emails', async () => {
+    const f = fake({ replies: { admin_add_staff_email: { ok: true, proposed: true } } })
+    expect(await remoteAdmin.addStaffEmail('E. Email', 'moderator', 'mod@example.com')).toEqual({ ok: true, value: { proposed: true } })
+    expect(f.invites).toEqual([])
+    await remoteAdmin.decideStaffChange('c1', false)
+    expect(f.invites).toEqual([])
+    await remoteAdmin.decideStaffChange('c1', true)
+    expect(f.invites.length).toBe(1)
+  })
+
+  it('still adds the person when the email fails, and says so', async () => {
+    fake({ replies: { admin_add_staff_email: { ok: true, proposed: false } }, invite: { ok: false, error: 'The email to E. Email could not be sent. Try Send again in a moment.' } })
+    expect(await remoteAdmin.addStaffEmail('E. Email', 'moderator', 'mod@example.com')).toEqual({ ok: true, value: { proposed: false, emailError: 'The email to E. Email could not be sent. Try Send again in a moment.' } })
+  })
+
+  it('sends one invitation again by name, and shows whether each has gone out', async () => {
+    const f = fake({ replies: {
+      admin_state: { ...STATE(), role: 'admin' },
+      admin_staff_invites: { ok: true, invites: [], heavy: {}, pending: null },
+      admin_staff_email_invites: { ok: true, invites: [{ hint: 'mo…@example.com', name: 'E. Email', role: 'moderator', by: 'A', at: 2, emailed: true }, { hint: 'ne…@example.com', name: 'N. New', role: 'billing', by: 'A', at: 3, emailed: false }] },
+    } })
+    await syncAdmin()
+    expect(getDb().admin?.staffInvites?.map((i) => [i.name, i.emailed])).toEqual([['E. Email', true], ['N. New', false]])
+    expect(await remoteAdmin.sendInvites('N. New')).toEqual({ ok: true, value: { sent: 1 } })
+    expect(f.invites).toEqual([{ fn: 'staff-invite', body: { name: 'N. New' } }])
   })
 })
 

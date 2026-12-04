@@ -775,7 +775,7 @@ export interface AdminState {
   /** People invited by phone who haven't signed in yet, and who is on the heavy-queue rota. Only on the real backend. */
   /** A team change waiting for a second Admin. Only on the real backend. */
   staffPending?: { id: string; summary: string; requestedBy: string; mine: boolean; at: number } | null
-  staffInvites?: { name: string; role: StaffRole; tail: string; hint?: string; by: string; at: number }[]
+  staffInvites?: { name: string; role: StaffRole; tail: string; hint?: string; by: string; at: number; emailed?: boolean }[]
   heavy?: Record<string, boolean>
   /** Live analytics from the server. Only on the real backend. */
   analytics?: { days: import('@/lib/analytics').Day[]; cohorts: import('@/lib/analytics').Cohort[]; who: import('@/lib/analytics').Breakdown; reviewMinutes: number[] }

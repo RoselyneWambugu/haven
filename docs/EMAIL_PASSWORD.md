@@ -13,10 +13,11 @@ Members can sign up and log in with an email and a password, next to the phone c
 
 1. **Authentication, then Sign In / Providers, then Email:** switch on **Enable Email provider** and **Confirm email**. Set the **Minimum password length** to 8. If your plan has it, switch on **Prevent use of leaked passwords**.
 2. **Authentication, then URL Configuration:** the Site URL is `https://haven-three-xi.vercel.app`, and the Redirect URLs include `https://haven-three-xi.vercel.app/auth-callback` (the same list as for Google; see `docs/GOOGLE_SIGNIN.md`).
-3. **Authentication, then Emails (templates):** change three templates so the link carries a token that works on any device, not just the browser that asked for it.
+3. **Authentication, then Emails (templates):** change four templates so the link carries a token that works on any device, not just the browser that asked for it.
    - **Confirm signup**, link: `{{ .SiteURL }}/auth-callback?token_hash={{ .TokenHash }}&type=signup`
    - **Reset password**, link: `{{ .SiteURL }}/auth-callback?token_hash={{ .TokenHash }}&type=recovery`
    - **Change email address**, link: `{{ .SiteURL }}/auth-callback?token_hash={{ .TokenHash }}&type=email_change` (used when someone who signed up by phone adds an email and password under Settings, Sign-in methods)
+   - **Invite user** (staff invitations from the Roles module), link: `{{ .SiteURL }}/auth-callback?token_hash={{ .TokenHash }}&type=invite`. Say it is an invitation to the Echo staff dashboard, for example `<a href="{{ .SiteURL }}/auth-callback?token_hash={{ .TokenHash }}&type=invite">Join the Echo staff team</a>`.
    In each template use that address as the link target, for example `<a href="{{ .SiteURL }}/auth-callback?token_hash={{ .TokenHash }}&type=recovery">Choose a new password</a>`.
 4. **Project Settings, then Authentication, then SMTP Settings:** switch on a custom SMTP sender. Supabase's built-in sender allows only a few emails an hour and is for testing. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password your Resend API key (enter it yourself in this form; do not send it to anyone), and a sender address on a domain you have verified in Resend.
 

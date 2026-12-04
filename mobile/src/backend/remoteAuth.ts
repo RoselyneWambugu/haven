@@ -212,11 +212,12 @@ export const remoteAuth = {
   async finishEmailLink(url: string): Promise<Res<{ next: SignInNext | 'reset-password' }>> {
     const q = Linking.parse(url).queryParams ?? {}
     const hash = typeof q.token_hash === 'string' ? q.token_hash : null
-    const type = q.type === 'recovery' ? 'recovery' : q.type === 'signup' || q.type === 'email' ? 'email' : q.type === 'email_change' ? 'email_change' : null
+    const type = q.type === 'recovery' ? 'recovery' : q.type === 'invite' ? 'invite' : q.type === 'signup' || q.type === 'email' ? 'email' : q.type === 'email_change' ? 'email_change' : null
     if (!hash || !type) return failure('That link isn’t valid. Ask for a new one.', 'link')
     const { error } = await supabase().auth.verifyOtp({ token_hash: hash, type })
     if (error) return failure('That link has expired or was already used. Ask for a new one.', 'link')
-    if (type === 'recovery') return { ok: true, value: { next: 'reset-password' } }
+    // A staff invitation: the link has confirmed the email (which makes them staff); now they choose a password.
+    if (type === 'recovery' || type === 'invite') return { ok: true, value: { next: 'reset-password' } }
     // A confirmed new email on an account that is signed in: the password was added to it.
     if (type === 'email_change') {
       await syncMethods()

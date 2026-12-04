@@ -129,6 +129,12 @@ describe('forgot password', () => {
     expect(await remoteAuth.finishEmailLink('https://echo.test/auth-callback')).toMatchObject({ ok: false, code: 'link' })
   })
 
+  it('a staff invitation link confirms the email, then asks for a password', async () => {
+    const log = fake()
+    expect(await remoteAuth.finishEmailLink('https://echo.test/auth-callback?token_hash=abc&type=invite')).toEqual({ ok: true, value: { next: 'reset-password' } })
+    expect(log[0]).toMatchObject({ name: 'verifyOtp', args: { token_hash: 'abc', type: 'invite' } })
+  })
+
   it('saving the new password signs the member in and takes them on', async () => {
     const log = fake({ hasAccount: true, session: true })
     expect(await remoteAuth.hasRecoverySession()).toBe(true)

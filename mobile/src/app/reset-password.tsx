@@ -27,6 +27,8 @@ export default function ResetPassword() {
     setBusy(true)
     const r = await api.auth.setNewPassword(password)
     setBusy(false)
+    // Staff also need their authenticator code: the staff sign-in page finishes that.
+    if (!r.ok && r.code === 'mfa') return replace('/staff/sign-in?mfa=1')
     if (!r.ok) return setError(r.error)
     showToast('Your password has been changed.')
     const next = r.value.next

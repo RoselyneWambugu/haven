@@ -31,7 +31,8 @@ export default function Roles() {
   if (!a) return null
   const admin = a.role === 'admin'
   const pending = REMOTE ? (a.staffPending ?? null) : a.pendingStaff
-  const sent = (r: { ok: boolean; value?: { proposed: boolean } }) => (r.value?.proposed ? 'Sent for approval by a second Admin.' : 'Done.')
+  const sent = (r: { ok: boolean; value?: { proposed: boolean; emailError?: string } }) =>
+    r.value?.proposed ? 'Sent for approval by a second Admin.' : r.value?.emailError ? 'Added, but the invitation email did not go out. Use Send email in the waiting list.' : 'Done.'
   const result = (r: { ok: boolean; error?: string }, msg?: string) => {
     setError(r.ok ? null : (r.error ?? null))
     setOk(r.ok ? (msg ?? null) : null)
@@ -111,8 +112,10 @@ export default function Roles() {
                 <Text variant="label">{i.name}</Text>
                 <Text variant="caption" muted>
                   {roleName(i.role)} · {i.hint ? `email ${i.hint}` : `number ending ${i.tail}`} · invited by {i.by}
+                  {i.hint ? (i.emailed ? ' · email sent' : ' · email not sent yet') : ''}
                 </Text>
               </View>
+              {admin && i.hint ? <Button testID={`send-invite-${i.name}`} size="sm" variant="quiet" label={i.emailed ? 'Send again' : 'Send email'} onPress={async () => { const r = await remoteAdmin.sendInvites(i.name); result(r, r.ok && r.value.sent === 0 ? 'It went out a moment ago. Wait a minute to send it again.' : 'Invitation email sent.') }} /> : null}
               {admin ? <Button size="sm" variant="ghost" label="Cancel invitation" onPress={async () => result(await remoteAdmin.cancelInvite(i.name), 'Invitation cancelled.')} /> : null}
             </View>
           ))}
@@ -213,7 +216,7 @@ export default function Roles() {
             {REMOTE ? <Field testID="new-staff-email" label="Email" placeholder="name@example.com" value={adding.email} onChangeText={(v) => setAdding({ ...adding, email: v })} keyboardType="email-address" autoCapitalize="none" /> : null}
             <Text variant="caption" muted>
               {REMOTE
-                ? 'They become staff the first time this email signs in (with Google, or an email and password) at the staff sign-in page. Staff who use an email and password have no second factor, so Google is the safer choice.'
+                ? 'Echo emails them a link. Opening it makes them staff with this role, and they choose a password. They also set up an authenticator app the first time they sign in.'
                 : 'They set up their second factor the first time they sign in.'}
             </Text>
             {error ? <Banner tone="clay">{error}</Banner> : null}

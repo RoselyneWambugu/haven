@@ -154,8 +154,8 @@ async function syncInvites(): Promise<void> {
   const [{ data }, { data: emailData }] = await Promise.all([supabase().rpc('admin_staff_invites'), supabase().rpc('admin_staff_email_invites')])
   const d = data as { ok?: boolean; invites?: NonNullable<AdminState['staffInvites']>; heavy?: Record<string, boolean>; pending?: AdminState['staffPending'] } | null
   if (!d?.ok) return
-  const e = emailData as { ok?: boolean; invites?: { hint: string; name: string; role: NonNullable<AdminState['staffInvites']>[number]['role']; by: string; at: number }[] } | null
-  const byEmail = (e?.ok ? e.invites ?? [] : []).map((i) => ({ name: i.name, role: i.role, tail: '', hint: i.hint, by: i.by, at: i.at }))
+  const e = emailData as { ok?: boolean; invites?: { hint: string; name: string; role: NonNullable<AdminState['staffInvites']>[number]['role']; by: string; at: number; emailed?: boolean }[] } | null
+  const byEmail = (e?.ok ? e.invites ?? [] : []).map((i) => ({ name: i.name, role: i.role, tail: '', hint: i.hint, by: i.by, at: i.at, emailed: i.emailed }))
   update((s) => (s.admin ? { admin: { ...s.admin, staffInvites: [...(d.invites ?? []), ...byEmail].sort((a, b) => a.at - b.at), heavy: d.heavy ?? {}, staffPending: d.pending ?? null } } : {}))
 }
 
@@ -288,8 +288,17 @@ async function act(fn: string, args: Record<string, unknown>): Promise<Res> {
   return res(r)
 }
 
+/** Asks the server to email the staff invitations that are waiting. A failure leaves them waiting, so the Admin can send them again. */
+async function sendInvites(name?: string): Promise<Res<{ sent: number }>> {
+  const r = await supabase().functions.invoke('staff-invite', { body: { name: name ?? null } }).catch(() => ({ data: null }))
+  await syncInvites()
+  const d = (r.data ?? null) as { ok?: boolean; sent?: number; error?: string } | null
+  if (d?.ok) return { ok: true, value: { sent: d.sent ?? 0 } }
+  return { ok: false, error: d?.error ?? 'The invitation email could not be sent. Try Send email again in a moment.' }
+}
+
 /** A team change: it waits for a second Admin unless there is no other Admin to ask. */
-async function proposal(fn: string, args: Record<string, unknown>): Promise<Res<{ proposed: boolean }>> {
+async function proposal(fn: string, args: Record<string, unknown>): Promise<Res<{ proposed: boolean; emailError?: string }>> {
   const r = (await call(fn, args)) as Reply & { proposed?: boolean }
   await syncAdmin()
   return r.ok ? { ok: true, value: { proposed: r.proposed === true } } : { ok: false, error: r.error ?? OFFLINE, code: r.code }
@@ -348,11 +357,24 @@ export const remoteAdmin = {
 
   /** Adds a person to the team by phone number. They become staff when that number signs in. */
   addStaff: (name: string, role: StaffRole, phone: string) => proposal('admin_add_staff', { p_name: name, p_role: role, p_phone: phone }),
-  addStaffEmail: (name: string, role: StaffRole, email: string) => proposal('admin_add_staff_email', { p_name: name, p_role: role, p_email: email }),
+  /** Adds a person by email. Once the change is in (no second Admin needed, or one has approved it), they are emailed a link to join. */
+  addStaffEmail: async (name: string, role: StaffRole, email: string) => {
+    const r = await proposal('admin_add_staff_email', { p_name: name, p_role: role, p_email: email })
+    if (!r.ok || r.value.proposed) return r
+    const sentTo = await sendInvites()
+    return sentTo.ok ? r : { ok: true as const, value: { ...r.value, emailError: sentTo.error } }
+  },
+  /** Emails the invitations that have not gone out yet, or the one for this name again. */
+  sendInvites: (name?: string) => sendInvites(name),
   setStaff: (accountId: string, change: { role?: StaffRole; active?: boolean; heavy?: boolean }) =>
     proposal('admin_set_staff', { p_account: accountId, p_role: change.role ?? null, p_active: change.active ?? null, p_heavy: change.heavy ?? null }),
   /** A second Admin approves or declines the change that is waiting. */
-  decideStaffChange: (id: string, approve: boolean) => act('admin_decide_staff_change', { p_id: id, p_approve: approve }),
+  decideStaffChange: async (id: string, approve: boolean) => {
+    const r = await act('admin_decide_staff_change', { p_id: id, p_approve: approve })
+    // An approved addition is now an invitation: email it. If that fails, the Roles list offers Send email.
+    if (r.ok && approve) await sendInvites()
+    return r
+  },
   withdrawStaffChange: (id: string) => act('admin_withdraw_staff_change', { p_id: id }),
   cancelInvite: async (name: string) => {
     // The invitation is either by phone or by email; try the phone list first, then the email list.
