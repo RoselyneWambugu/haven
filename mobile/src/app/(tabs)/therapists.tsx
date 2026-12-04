@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { Photo, Portrait } from '@/components/Photo'
 import { Doodle, Sketch } from '@/components/Sketch'
-import { sketchFor } from '@/lib/sketches'
 import { Badge } from '@/components/Controls'
 import { Icon } from '@/components/Icon'
 import { usePlan } from '@/components/PlanGate'
@@ -22,7 +21,6 @@ import { go } from '@/lib/nav'
 import { liveStars, ratingLabel, summarise } from '@/lib/ratings'
 import { useDb } from '@/store/db'
 import { useNow } from '@/store/useNow'
-import { now as clockMs } from '@/lib/clock'
 import { useMoney } from '@/store/useMoney'
 import { colors } from '@/theme'
 
@@ -53,25 +51,27 @@ export default function Therapists() {
   const rows = filterTherapists(THERAPISTS, sessions, filters, clockNow, sort, langs)
   return (
     <Screen tab testID="therapists" header={<TopBar avatar />}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <Text variant="title">Therapists</Text>
-        <Sketch testID="therapists-sketch" text={sketchFor('therapists', clockMs())} deco="smile" tilt={-5} size={24} align="right" />
-      </View>
+      <Text variant="title">Therapists</Text>
       <Text variant="small" muted>
-        Every therapist is licensed and checked by our team. Sessions are 45 minutes, by chat, voice or video.
+        People who listen, kindly. Every therapist is licensed and checked by our team. Sessions are 45 minutes, by chat, voice or video.
       </Text>
       {nextUp.next ? (
-        <View testID="next-session" style={{ backgroundColor: colors.fern, borderRadius: 28, padding: 18, gap: 4, overflow: 'hidden' }}>
-          <Photo scene="hills-dawn" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.55 }} />
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(22,32,28,0.5)' }} />
-          <Text variant="caption" color={colors.lichenDeep}>Your next session</Text>
-          <Text variant="h3" color={colors.paper}>{nextTherapist?.name ?? 'Your therapist'}</Text>
-          <Text variant="small" color={colors.lichenDeep}>
+        <View testID="next-session" style={{ backgroundColor: colors.fern, borderRadius: 22, padding: 16, gap: 4, overflow: 'hidden' }}>
+          <Photo scene="forest-mist" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(24,36,30,0.62)' }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            {nextTherapist ? <Portrait id={nextTherapist.id} style={{ width: 62, height: 62, borderRadius: 31, borderWidth: 2, borderColor: colors.white }} /> : null}
+            <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="caption" color={colors.milk}>Your next session</Text>
+          <Text variant="h3" color={colors.white}>{nextTherapist?.name ?? 'Your therapist'}</Text>
+          <Text variant="small" color={colors.milk}>
             {dayAndClock(nextUp.next.start)} · {nextUp.next.mode === 'chat' ? 'Chat' : nextUp.next.mode === 'voice' ? 'Voice' : 'Video'}
           </Text>
+            </View>
+          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
             <Pressable testID="my-sessions" accessibilityRole="link" accessibilityLabel={`All my sessions, ${nextUp.upcoming} booked`} onPress={() => go('/sessions')} style={{ minHeight: 44, justifyContent: 'center' }}>
-              <Text variant="small" color={colors.lichenDeep} style={{ textDecorationLine: 'underline' }}>
+              <Text variant="small" color={colors.milk} style={{ textDecorationLine: 'underline' }}>
                 {nextUp.upcoming > 1 ? `All my sessions (${nextUp.upcoming})` : 'All my sessions'}
               </Text>
             </Pressable>
@@ -137,7 +137,12 @@ export default function Therapists() {
               <Text testID={`avail-${t.id}`} variant="small" bold color={slots.length ? colors.mossDeep : colors.muted}>
                 {nextAvailableLabel(slots, clockNow) ?? 'No times in the next 2 weeks'}
               </Text>
-              <Text variant="small">{money(t.priceKes)}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text variant="small" bold>{money(t.priceKes)}</Text>
+                <View style={{ backgroundColor: colors.moss, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 7 }}>
+                  <Text variant="small" color={colors.white}>Book</Text>
+                </View>
+              </View>
             </View>
           </Card>
         ))

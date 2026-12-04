@@ -183,3 +183,21 @@ export function Portrait({ id, style, label }: { id: string; style?: ViewStyle; 
     </View>
   )
 }
+
+/** A soft dark fade up from the bottom of a picture, so white words on it stay readable. */
+export function Shade({ from = 0.3, strength = 0.78 }: { from?: number; strength?: number }) {
+  const uid = ID(useId())
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
+      <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
+        <Defs>
+          <LinearGradient id={`${uid}sh`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset={from} stopColor="#0E1612" stopOpacity="0" />
+            <Stop offset="1" stopColor="#0E1612" stopOpacity={strength} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="10" height="10" fill={`url(#${uid}sh)`} />
+      </Svg>
+    </View>
+  )
+}

@@ -37,10 +37,10 @@ export function SearchFilter({ testID, query, onQuery, placeholder = 'Search', g
       accessibilityState={{ expanded: open }}
       onPress={() => set(!open)}
       hitSlop={6}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 10, borderRadius: 18, backgroundColor: open || chosen.length ? colors.lichen : 'transparent' }}
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 38, minWidth: 38, paddingHorizontal: 10, borderRadius: 19, backgroundColor: colors.moss }}
     >
-      <Icon name="filter" size={20} color={colors.mossDeep} />
-      {chosen.length ? <Text variant="caption" bold color={colors.mossDeep}>{chosen.length}</Text> : null}
+      <Icon name="filter" size={19} color={colors.white} />
+      {chosen.length ? <Text variant="caption" bold color={colors.white}>{chosen.length}</Text> : null}
     </Pressable>
   )
   return (

@@ -7,13 +7,14 @@ import { colors, font } from '@/theme'
  * A handwritten note, a little tilted, with a hand-drawn underline, arrow or smile. It is decoration, so screen readers skip it:
  * the same message is never the only way to find anything.
  */
-export function Sketch({ text, deco = 'underline', tilt = -4, size = 20, color = colors.ink, align = 'left', testID }: {
+export function Sketch({ text, deco = 'underline', tilt = -4, size = 20, color = colors.ink, align = 'left', maxWidth, testID }: {
   text: string
   deco?: 'underline' | 'arrow' | 'smile' | 'none'
   tilt?: number
   size?: number
   color?: string
   align?: 'left' | 'right' | 'center'
+  maxWidth?: number
   testID?: string
 }) {
   return (
@@ -22,7 +23,7 @@ export function Sketch({ text, deco = 'underline', tilt = -4, size = 20, color =
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
-      style={{ transform: [{ rotate: `${tilt}deg` }], alignItems: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start', alignSelf: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start' }}
+      style={{ maxWidth, transform: [{ rotate: `${tilt}deg` }], alignItems: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start', alignSelf: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start' }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
         <Text style={{ fontFamily: font.hand, fontSize: size, lineHeight: size * 1.02, color }}>{text}</Text>

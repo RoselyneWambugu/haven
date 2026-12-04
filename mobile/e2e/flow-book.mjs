@@ -39,7 +39,10 @@ await step('register', async () => {
   await page.evaluate(() => window.__echo.demo.showPrices(true))
 })
 await step('plan-checkout', async () => {
-  await tid('home-see-plans').click()
+  if (await tid('home-plan-card').count()) throw new Error('Home should not push a plan on you')
+  await tid('open-me').click()
+  await tid('me-plan').click()
+  await tid('plan-see-plans').click()
   await tid('plans').waitFor()
   await shot('30-plans')
   const planText = await page.locator('body').innerText()

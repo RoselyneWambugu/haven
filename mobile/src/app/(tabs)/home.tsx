@@ -1,21 +1,25 @@
-import { Pressable, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
 import { api } from '@/api'
 import { Avatar, Face, type Mood } from '@/components/Art'
 import { Button } from '@/components/Button'
 import { Badge } from '@/components/Controls'
-import { Icon } from '@/components/Icon'
-import { Photo } from '@/components/Photo'
+import { Icon, type IconName } from '@/components/Icon'
+import { Screen, TopBar } from '@/components/Layout'
+import { Photo, Portrait } from '@/components/Photo'
 import { Doodle, Sketch } from '@/components/Sketch'
-import { sketchFor } from '@/lib/sketches'
-import { HelpIcon, Screen, TopBar } from '@/components/Layout'
 import { Banner, Card } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
+import type { Conversation, Session } from '@/api/types'
+import { expiresAt, leftLabel, lifetimeLabel, THERAPIST_CHAT_LIFETIME_MS, CHAT_LIFETIME_MS } from '@/lib/chatLife'
 import { now } from '@/lib/clock'
 import { go } from '@/lib/nav'
 import { planState } from '@/lib/plan'
+import { sceneForTopic } from '@/lib/photos'
+import { sketchFor } from '@/lib/sketches'
 import { dayAndClock, eat } from '@/lib/time'
 import { THERAPISTS } from '@/data/seed'
 import { useDb } from '@/store/db'
+import { useNow } from '@/store/useNow'
 import { colors, font } from '@/theme'
 
 const MOODS: { value: Mood; label: string }[] = [
@@ -31,6 +35,74 @@ function greeting(): string {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
+const modeLabel = (m: Session['mode']) => (m === 'video' ? 'Video' : m === 'voice' ? 'Voice' : 'Chat')
+
+/** One of "Your people": a picture, who it is, and how long is left, as a thin bar. */
+function PersonTile({ conv, sessions, at }: { conv: Conversation; sessions: Session[]; at: number }) {
+  const th = conv.therapistId ? THERAPISTS.find((t) => t.id === conv.therapistId) : null
+  const total = conv.kind === 'therapist' ? THERAPIST_CHAT_LIFETIME_MS : CHAT_LIFETIME_MS
+  const left = Math.max(0, expiresAt(conv, sessions) - at)
+  const frac = Math.min(1, left / total)
+  const name = conv.peer?.penName ?? th?.name ?? 'Therapist'
+  return (
+    <Pressable
+      key={conv.id}
+      testID={`person-${conv.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${conv.kind === 'therapist' ? 'therapist' : 'match'}, ${conv.unread ? `${conv.unread} new, ` : ''}ends in ${leftLabel(left)}`}
+      onPress={() => go(`/chat/${conv.id}`)}
+      style={{ width: 166, borderRadius: 20, backgroundColor: colors.milk, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}
+    >
+      <View style={{ height: 92 }}>
+        {conv.kind === 'therapist' && th ? <Portrait id={th.id} style={{ flex: 1 }} /> : <Photo scene={sceneForTopic(conv.peer?.topics?.[0] ?? name)} style={{ flex: 1 }} />}
+        <View testID={`chat-kind-${conv.id}`} style={{ position: 'absolute', left: 10, top: 10 }}>
+          <Badge icon={conv.kind === 'therapist' ? 'check' : undefined} tone={conv.kind === 'therapist' ? 'sun' : 'plain'} label={conv.kind === 'therapist' ? 'Therapist' : 'Match'} />
+        </View>
+        {conv.unread > 0 ? <View style={{ position: 'absolute', right: 10, top: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.sun }} /> : null}
+      </View>
+      <View style={{ padding: 12, paddingTop: 10 }}>
+        <Text variant="h3" numberOfLines={1} style={{ fontFamily: font.serifMedium, fontSize: 16, lineHeight: 21 }}>
+          {name}
+        </Text>
+        <Text variant="caption" muted numberOfLines={1}>
+          {`Ends in ${leftLabel(left)}`}
+        </Text>
+        <View style={{ height: 3, borderRadius: 2, backgroundColor: colors.line, marginTop: 10 }}>
+          <View style={{ width: `${Math.round(frac * 100)}%`, height: 3, borderRadius: 2, backgroundColor: colors.ink }} />
+        </View>
+      </View>
+    </Pressable>
+  )
+}
+
+/** A line in Today: a tick or an empty circle, a title, a small line under it, and a chevron. */
+function Task({ done, title, sub, onPress, testID, icon }: { done?: boolean; title: string; sub: string; onPress?: () => void; testID?: string; icon?: IconName }) {
+  const inner = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+      {done ? (
+        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.moss, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" size={15} color={colors.white} />
+        </View>
+      ) : (
+        <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: '#CFCDC4', alignItems: 'center', justifyContent: 'center' }}>
+          {icon ? <Icon name={icon} size={13} color={colors.muted} /> : null}
+        </View>
+      )}
+      <View style={{ flex: 1 }}>
+        <Text variant="body" style={{ fontSize: 15, lineHeight: 20 }}>{title}</Text>
+        <Text variant="caption" muted>{sub}</Text>
+      </View>
+      {onPress ? <Icon name="chevron" size={18} color="#A8ADA6" /> : null}
+    </View>
+  )
+  if (!onPress) return <View testID={testID}>{inner}</View>
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`${title}. ${sub}`} onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+      {inner}
+    </Pressable>
+  )
+}
+
 export default function Home() {
   const account = useDb((s) => s.account)
   const sub = useDb((s) => s.subscription)
@@ -38,6 +110,7 @@ export default function Home() {
   const conversations = useDb((s) => s.conversations)
   const match = useDb((s) => s.match)
   const posts = useDb((s) => s.posts)
+  const at = useNow(30_000)
 
   const plan = planState(sub, now())
   const next = sessions.filter((x) => x.status === 'booked' && x.end > now()).sort((a, b) => a.start - b.start)[0]
@@ -47,56 +120,24 @@ export default function Home() {
   const highlight = plan === 'none' || plan === 'lapsed' ? undefined : posts.filter((p) => p.status === 'published' && !p.mine && !p.space).sort((a, b) => b.supports - a.supports)[0]
   const moodOn = useDb((s) => s.content.flags.moodCheckin)
   const mood = account?.mood && now() - account.mood.at < 24 * 3600_000 ? account.mood.value : null
+  const eatDay = (ms: number) => Math.floor((ms + 3 * 3600_000) / 86_400_000)
+  const sameDay = (a: number, b: number) => eatDay(a) === eatDay(b)
+  const todaySession = next && therapist && sameDay(next.start, now()) ? next : null
+  const chatsToAnswer = live.filter((c) => c.unread > 0).slice(0, 2)
+  const taskCount = (moodOn ? 1 : 0) + (todaySession ? 1 : 0) + chatsToAnswer.length
 
   return (
-    <Screen tab testID="home" header={<TopBar avatar urgent={false} right={<HelpIcon />} />}>
-      <Sketch testID="home-sketch-top" text={sketchFor('home-top', now())} deco="arrow" tilt={-3} size={24} />
+    <Screen tab testID="home" header={<TopBar avatar />}>
       <View>
-        <Text variant="title">
-          {greeting()}, {account?.public.penName ?? ''}
+        <Text variant="h2" style={{ fontFamily: font.light, fontSize: 23, lineHeight: 28 }}>
+          {greeting()},
         </Text>
-        <Text variant="body" muted>
-          How are you feeling today?
+        <Text variant="display" style={{ fontSize: 35, lineHeight: 38 }}>
+          {account?.public.penName ?? ''}
         </Text>
       </View>
 
-      {moodOn ? (
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} accessibilityRole="radiogroup">
-        {MOODS.map((m) => (
-          <Pressable
-            key={m.value}
-            testID={`mood-${m.value}`}
-            accessibilityRole="radio"
-            accessibilityLabel={m.label}
-            accessibilityState={{ checked: mood === m.value }}
-            onPress={() => api.auth.setMood(m.value)}
-            style={{ alignItems: 'center', gap: 4, minWidth: 56 }}
-          >
-            <Face mood={m.value} selected={mood === m.value} />
-            <Text variant="caption" muted>
-              {m.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-      ) : null}
-      {moodOn && mood !== null && mood <= 2 ? (
-        <Banner tone="green" icon="heart" title="That sounds hard">
-          You don’t have to carry it alone. A therapist or a peer can listen.
-        </Banner>
-      ) : null}
-
-      {plan === 'none' || plan === 'lapsed' ? (
-        <Card tone="cocoa" testID="home-plan-card">
-          <Text variant="h3" color={colors.paper}>
-            {plan === 'lapsed' ? 'Your plan has ended' : 'Start with a plan'}
-          </Text>
-          <Text variant="small" color={colors.latte} style={{ marginTop: 4, marginBottom: 12 }}>
-            {plan === 'lapsed' ? 'Your chats are read-only until you renew.' : 'A plan lets you chat with peers. Therapist sessions are booked and paid separately.'}
-          </Text>
-          <Button testID="home-see-plans" label={plan === 'lapsed' ? 'Renew' : 'See plans'} variant="light" onPress={() => go('/plans')} />
-        </Card>
-      ) : plan === 'ending' ? (
+      {plan === 'ending' ? (
         <Banner tone="sun" icon="clock" title="Your plan ends soon">
           It won’t renew. Chats become read-only when it ends.
         </Banner>
@@ -108,67 +149,118 @@ export default function Home() {
           testID="home-next-session"
           accessibilityRole="button"
           accessibilityLabel={`Next session with ${therapist.name}, ${dayAndClock(next.start)}`}
-          style={{ borderRadius: 28, overflow: 'hidden', minHeight: 150, justifyContent: 'flex-end' }}
+          style={{ height: 124, borderRadius: 22, overflow: 'hidden', justifyContent: 'center' }}
         >
           <Photo scene="forest-dusk" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(22,32,28,0.42)' }} />
-          <View style={{ padding: 18, gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Icon name="cal" size={18} color={colors.milk} />
-              <Text variant="small" color={colors.milk}>
-                Next session
-              </Text>
-              <View style={{ flex: 1 }} />
-              <Badge label={next.mode === 'video' ? 'Video' : next.mode === 'voice' ? 'Voice' : 'Chat'} />
-            </View>
-            <Text variant="h2" color={colors.milk} style={{ fontFamily: font.sansBold }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(22,32,28,0.32)' }} />
+          <View style={{ paddingHorizontal: 18, gap: 1 }}>
+            <Text variant="small" color={colors.milk} style={{ opacity: 0.9 }}>
+              Next session
+            </Text>
+            <Text variant="h2" color={colors.milk} style={{ fontFamily: font.sansSemi, fontSize: 24, lineHeight: 29 }}>
               {therapist.name}
             </Text>
-            <Text variant="small" color={colors.lichen}>
-              {dayAndClock(next.start)}
+            <Text variant="small" color={colors.milk}>
+              {dayAndClock(next.start)} · {modeLabel(next.mode)}
             </Text>
           </View>
-        </Pressable>
-      ) : null}
-
-      <Card tone="milk" testID="home-chats-card" style={{ overflow: 'hidden' }}>
-        <Photo scene="room-warm" style={{ height: 84, marginHorizontal: -16, marginTop: -16, marginBottom: 12 }} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="h3">Ongoing conversations</Text>
-          {unread > 0 ? <Badge tone="sun" label={`${unread} new`} /> : null}
-        </View>
-        {live.length ? (
-          <View style={{ marginTop: 10, gap: 8 }}>
-            {live.slice(0, 2).map((c) => {
-              const th = c.therapistId ? THERAPISTS.find((t) => t.id === c.therapistId) : null
-              return (
-                <Pressable key={c.id} accessibilityRole="button" onPress={() => go(`/chat/${c.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-                  {c.peer ? <Avatar kind={c.peer.avatar} size={36} /> : <Icon name="person" size={24} color={colors.mossDeep} />}
-                  <Text variant="body" style={{ flex: 1 }} numberOfLines={1}>
-                    {c.peer?.penName ?? th?.name ?? 'Therapist'}
-                  </Text>
-                  <View testID={`chat-kind-${c.id}`}>
-                    <Badge icon={c.kind === 'therapist' ? 'check' : undefined} tone={c.kind === 'therapist' ? 'sun' : 'plain'} label={c.kind === 'therapist' ? 'Therapist' : 'Match'} />
-                  </View>
-                  {c.unread > 0 ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.sun }} /> : null}
-                </Pressable>
-              )
-            })}
-            {live.length > 2 ? <Text variant="caption" muted>{`+ ${live.length - 2} more in Chats`}</Text> : null}
+          <View style={{ position: 'absolute', right: 18, top: 16, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text variant="small" color={colors.milk}>Open</Text>
+            <Icon name="chevron" size={15} color={colors.milk} />
           </View>
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={() => go(live.length ? '/chats' : '/match')}
+          accessibilityRole="button"
+          accessibilityLabel={`This week, ${live.length} ${live.length === 1 ? 'conversation' : 'conversations'}`}
+          style={{ height: 124, borderRadius: 22, overflow: 'hidden', justifyContent: 'center' }}
+        >
+          <Photo scene="forest-dusk" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(22,32,28,0.32)' }} />
+          <View style={{ paddingHorizontal: 18 }}>
+            <Text variant="small" color={colors.milk} style={{ opacity: 0.9 }}>This week</Text>
+            <Text variant="display" color={colors.milk} style={{ fontSize: 34, lineHeight: 38, fontFamily: font.sansSemi }}>
+              {live.length} <Text variant="display" color={colors.milk} style={{ fontSize: 34, lineHeight: 38, fontFamily: font.light }}>{live.length === 1 ? 'conversation' : 'conversations'}</Text>
+            </Text>
+          </View>
+          <View style={{ position: 'absolute', right: 18, top: 16, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text variant="small" color={colors.milk}>{live.length ? 'Open chats' : 'Find someone'}</Text>
+            <Icon name="chevron" size={15} color={colors.milk} />
+          </View>
+        </Pressable>
+      )}
+
+      <View testID="home-chats-card" style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text variant="h2" style={{ fontFamily: font.serifMedium, fontSize: 21, lineHeight: 26 }} accessibilityRole="header">Your people</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="See all chats" onPress={() => go('/chats')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+            <Text variant="small" muted>See all</Text>
+            <Icon name="chevron" size={14} color={colors.muted} />
+          </Pressable>
+        </View>
+        {unread > 0 ? <Badge tone="sun" label={`${unread} new`} /> : null}
+        {live.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} style={{ marginHorizontal: -18 }} contentInset={{ left: 18, right: 18 }}>
+            <View style={{ width: 6 }} />
+            {live.map((c) => (
+              <PersonTile key={c.id} conv={c} sessions={sessions} at={at} />
+            ))}
+            <View style={{ width: 6 }} />
+          </ScrollView>
         ) : (
-          <Text variant="small" muted style={{ marginTop: 4 }}>
+          <Text variant="small" muted>
             No one yet. Echo can find someone who speaks your language and is in a similar age range.
           </Text>
         )}
-        <View style={{ marginTop: 12 }}>
-          {match.state === 'searching' ? (
-            <Button testID="home-searching" label="Looking for someone…" variant="quiet" onPress={() => go('/match')} />
-          ) : (
-            <Button testID="find-someone" label={live.length ? 'Open chats' : 'Find someone to talk to'} onPress={() => (live.length ? go('/chats') : go('/match'))} />
-          )}
+        {match.state === 'searching' ? (
+          <Button testID="home-searching" label="Looking for someone…" variant="quiet" onPress={() => go('/match')} />
+        ) : (
+          <Button testID="find-someone" variant={live.length ? 'quiet' : 'primary'} label={live.length ? 'Open chats' : 'Find someone to talk to'} onPress={() => (live.length ? go('/chats') : go('/match'))} />
+        )}
+      </View>
+
+      <View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text variant="h2" style={{ fontFamily: font.serifMedium, fontSize: 21, lineHeight: 26 }} accessibilityRole="header">Today</Text>
+          <Text variant="small" muted>{taskCount === 1 ? '1 task' : `${taskCount} tasks`}</Text>
         </View>
-      </Card>
+        {moodOn ? (
+          <>
+            <Task done={mood !== null} title="Daily check-in" sub={mood !== null ? `Mood · ${MOODS.find((m) => m.value === mood)?.label}` : 'Mood · 1 min'} />
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 }} accessibilityRole="radiogroup">
+              {MOODS.map((m) => (
+                <Pressable
+                  key={m.value}
+                  testID={`mood-${m.value}`}
+                  accessibilityRole="radio"
+                  accessibilityLabel={m.label}
+                  accessibilityState={{ checked: mood === m.value }}
+                  onPress={() => api.auth.setMood(m.value)}
+                  style={{ alignItems: 'center', gap: 4, minWidth: 56 }}
+                >
+                  <Face mood={m.value} selected={mood === m.value} />
+                  <Text variant="caption" muted>{m.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </>
+        ) : null}
+        {moodOn && mood !== null && mood <= 2 ? (
+          <Banner tone="green" icon="heart" title="That sounds hard">
+            You don’t have to carry it alone. A therapist or a peer can listen.
+          </Banner>
+        ) : null}
+        {todaySession && therapist ? (
+          <Task testID="home-today-session" icon="video" title={`Session with ${therapist.name}`} sub={`${modeLabel(todaySession.mode)} · ${dayAndClock(todaySession.start)}`} onPress={() => go(`/sessions/${todaySession.id}`)} />
+        ) : null}
+        {chatsToAnswer.map((c) => (
+          <Task key={c.id} icon="chats" title={`Reply to ${c.peer?.penName ?? THERAPISTS.find((t) => t.id === c.therapistId)?.name ?? 'your therapist'}`} sub={`${c.kind === 'therapist' ? 'Therapist' : 'Match'} · ${c.unread} new · ${lifetimeLabel(c)} chat`} onPress={() => go(`/chat/${c.id}`)} />
+        ))}
+        {!taskCount ? (
+          <Text variant="small" muted style={{ paddingVertical: 12 }}>Nothing planned today. Take it easy.</Text>
+        ) : null}
+      </View>
 
       {highlight ? (
         <Card onPress={() => go(`/forum/${highlight.id}`)} testID="home-forum-card" accessibilityLabel={`Community post: ${highlight.title}`}>

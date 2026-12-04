@@ -11,6 +11,9 @@ import { Avatar, LogoMark } from './Art'
 import { EdgeBlooms } from './Botanicals'
 import { Count, Pill } from './Controls'
 import { Icon } from './Icon'
+import { Sketch } from './Sketch'
+import { now as clockNow } from '@/lib/clock'
+import { sketchFor } from '@/lib/sketches'
 import { Text } from './Text'
 
 // ---------------------------------------------------------------------------
@@ -73,6 +76,7 @@ export function TopBar({
             <LogoMark size={40} />
           </Pressable>
         ) : null}
+        {avatar ? <Sketch testID="top-note" text={sketchFor('home-top', clockNow())} deco="none" tilt={-4} size={19} maxWidth={118} /> : null}
         {logo ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <LogoMark size={40} />
@@ -89,12 +93,12 @@ export function TopBar({
       </View>
       <View style={styles.topRight}>
         {right}
+        {avatar ? <Bell /> : null}
         {avatar && kind ? (
           <Pressable testID="open-me" accessibilityRole="button" accessibilityLabel="Me, your profile and settings" onPress={() => go('/me')} hitSlop={8} style={styles.iconBtn}>
             <Avatar kind={kind} size={30} />
           </Pressable>
         ) : null}
-        {avatar ? <Bell /> : null}
         {urgent ? <Pill label={t('Urgent help')} onPress={() => go('/urgent')} /> : null}
       </View>
     </View>
@@ -215,11 +219,7 @@ export function TabBar({ state, navigateToTab, navigation }: TabBarProps) {
                 {badge > 0 ? <View style={styles.badge} /> : null}
                 {r.name === 'therapists' && sub > 0 && !on ? <View style={styles.badge} /> : null}
               </View>
-              {on ? (
-                <Text variant="caption" bold color={colors.ink} numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 12, marginTop: 1 }}>
-                  {label}
-                </Text>
-              ) : null}
+              <View style={{ height: 2, width: 22, borderRadius: 2, marginTop: 4, backgroundColor: on ? colors.ink : 'transparent' }} />
             </Pressable>
           )
         })}

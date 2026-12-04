@@ -7,8 +7,6 @@ import { Count } from '@/components/Controls'
 import { Dice } from '@/components/Dice'
 import { Icon } from '@/components/Icon'
 import { Screen, TopBar } from '@/components/Layout'
-import { Sketch } from '@/components/Sketch'
-import { sketchFor } from '@/lib/sketches'
 import { Sheet } from '@/components/Sheet'
 import { Banner, Card, EmptyState, Row, SectionLabel } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -115,10 +113,7 @@ export default function Chats() {
 
   return (
     <Screen tab testID="chats" header={<TopBar avatar />}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <Text variant="title">Chats</Text>
-        <Sketch testID="chats-sketch" text={sketchFor('chats', now())} deco="smile" tilt={-4} size={22} align="right" />
-      </View>
+      <Text variant="title">Chats</Text>
       {readOnly && conversations.length ? (
         <Banner tone="sun" icon="lock" title="Peer chats are read-only">
           Your plan has ended. You can still read your chats, and therapist chats stay open.
