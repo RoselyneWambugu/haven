@@ -230,12 +230,20 @@ export async function adminMfaFactor(): Promise<{ factorId: string } | null> {
 }
 
 /** Starts setting up an authenticator app: a QR code and a key to type in by hand. Anything half set up before is cleared first. */
+/** The QR code comes back as an SVG written straight into a data address. Quotes and # inside it break the picture on the web, so it is encoded. */
+export function qrAddress(qr: string): string {
+  const at = qr.indexOf(',')
+  if (!qr.startsWith('data:image/svg+xml') || at < 0) return qr
+  const svg = qr.slice(at + 1)
+  return svg.trimStart().startsWith('<') ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : qr
+}
+
 export async function adminMfaEnroll(): Promise<Res<{ factorId: string; qr: string; secret: string }>> {
   const all = await supabase().auth.mfa.listFactors()
   for (const f of all.data?.all ?? []) if (f.status === 'unverified') await supabase().auth.mfa.unenroll({ factorId: f.id })
   const { data, error } = await supabase().auth.mfa.enroll({ factorType: 'totp', friendlyName: `Echo staff ${new Date().toISOString().slice(0, 10)}` })
   if (error || !data) return { ok: false, error: 'We couldn’t start the setup. Try again.' }
-  return { ok: true, value: { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret } }
+  return { ok: true, value: { factorId: data.id, qr: qrAddress(data.totp.qr_code), secret: data.totp.secret } }
 }
 
 /** Checks the 6-digit code. If it is right the sign-in becomes a full one and the dashboard opens. */

@@ -56,28 +56,32 @@ export default function StaffSignIn() {
 
   if (REMOTE && mfa) {
     return (
-      <View testID="admin-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 }}>
-        <View style={{ width: '100%', maxWidth: 480, gap: 16 }}>
-          <PageHero scene="forest-dusk" height={96} />
-          <Text variant="display">One more step</Text>
-          <Text variant="body" muted>
-            A password isn’t enough for the staff dashboard. It also needs the code from your authenticator app.
-          </Text>
+      <ScrollView testID="admin-sign-in" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }} showsVerticalScrollIndicator={false}>
+        <View style={{ width: '100%', maxWidth: 440, gap: 14 }}>
+          {tall ? <PageHero scene="forest-dusk" height={84} /> : null}
+          <View style={{ gap: 4 }}>
+            <Text variant="title">One more step</Text>
+            <Text variant="small" muted>
+              A password isn’t enough for the staff dashboard. It also needs the code from your authenticator app.
+            </Text>
+          </View>
           <StaffMfa onDone={() => router.replace('/staff/overview' as never)} onCancel={() => { setMfa(false); setCode(''); void supabase().auth.signOut() }} />
         </View>
-      </View>
+      </ScrollView>
     )
   }
 
   if (REMOTE && setup) {
     return (
-      <View testID="admin-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 }}>
-        <View style={{ width: '100%', maxWidth: 480, gap: 16 }}>
-          <PageHero scene="forest-dusk" height={96} />
-          <Text variant="display">Set up Echo</Text>
-          <Text variant="body" muted>
-            There are no Admins yet. Enter your name and the one-time setup code to become the first Admin.
-          </Text>
+      <ScrollView testID="admin-sign-in" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }} showsVerticalScrollIndicator={false}>
+        <View style={{ width: '100%', maxWidth: 440, gap: 14 }}>
+          {tall ? <PageHero scene="forest-dusk" height={84} /> : null}
+          <View style={{ gap: 4 }}>
+            <Text variant="title">Set up Echo</Text>
+            <Text variant="small" muted>
+              There are no Admins yet. Enter your name and the one-time setup code to become the first Admin.
+            </Text>
+          </View>
           <Panel title="First Admin">
             <Field testID="setup-name" label="Your name" value={setupName} onChangeText={(v) => { setSetupName(v); setError(null) }} />
             <Field testID="setup-code" label="Setup code" placeholder="XXXX-XXXX-XXXX-XXXX" value={setupCode} onChangeText={(v) => { setSetupCode(v); setError(null) }} autoCapitalize="characters" error={error} />
@@ -87,7 +91,7 @@ export default function StaffSignIn() {
             The code works once. After this, Admins add everyone else from the Roles module.
           </Banner>
         </View>
-      </View>
+      </ScrollView>
     )
   }
 

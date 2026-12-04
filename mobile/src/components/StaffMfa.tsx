@@ -51,7 +51,7 @@ export function StaffMfa({ onDone, onCancel }: { onDone: () => void; onCancel: (
           <Text variant="small">
             Staff sign in with a code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password or similar). Add Echo to it once:
           </Text>
-          {Platform.OS === 'web' ? <Image testID="mfa-qr" accessibilityLabel="QR code to scan with your authenticator app" source={{ uri: setup.qr }} style={{ width: 200, height: 200, alignSelf: 'center' }} /> : null}
+          {Platform.OS === 'web' ? <Image testID="mfa-qr" accessibilityLabel="QR code to scan with your authenticator app" source={{ uri: setup.qr }} style={{ width: 184, height: 184, alignSelf: 'center', backgroundColor: '#fff' }} /> : null}
           <Text variant="small" muted>
             Can’t scan? Type this key into the app instead:
           </Text>

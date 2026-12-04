@@ -68,7 +68,7 @@ describe('staff second factor', () => {
   it('sets one up: clears a half-finished attempt, then gives a QR code and a key', async () => {
     const log = fake({ staffMe: { ok: true }, factors: { totp: [], all: [{ id: 'old', status: 'unverified' }, { id: 'keep', status: 'verified' }] } })
     const r = await adminMfaEnroll()
-    expect(r).toEqual({ ok: true, value: { factorId: 'f-new', qr: 'data:image/svg+xml;utf-8,<svg/>', secret: 'ABCD EFGH' } })
+    expect(r).toEqual({ ok: true, value: { factorId: 'f-new', qr: 'data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E', secret: 'ABCD EFGH' } })
     expect(log.unenrolled).toEqual(['old'])
   })
 

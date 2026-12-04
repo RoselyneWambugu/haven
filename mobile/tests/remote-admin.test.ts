@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setClient } from '../src/backend/client'
-import { adminRequestOtp, adminVerifyOtp, claimFirstAdmin, remoteAdmin, remoteTeam, syncAnalytics, stopAdminPolling, syncAdmin } from '../src/backend/remoteAdmin'
+import { adminRequestOtp, adminVerifyOtp, claimFirstAdmin, qrAddress, remoteAdmin, remoteTeam, syncAnalytics, stopAdminPolling, syncAdmin } from '../src/backend/remoteAdmin'
 import { appealNotice, syncNotices } from '../src/backend/remoteNotices'
 import { stopPolling } from '../src/backend/remoteChat'
 import { freshState, getDb, update } from '../src/store/db'
@@ -497,5 +497,19 @@ describe('licences', () => {
     expect(getDb().admin?.licences).toEqual([lic])
     await remoteAdmin.decideRenewal('r1', true, 'Checked with the register')
     expect(f.calls.find((c) => c.name === 'admin_decide_renewal')?.args).toEqual({ p_id: 'r1', p_approve: true, p_note: 'Checked with the register' })
+  })
+})
+
+describe('the authenticator QR code', () => {
+  it('is encoded so quotes and # in the SVG cannot break the picture', () => {
+    const raw = 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#fff"/></svg>'
+    const out = qrAddress(raw)
+    expect(out.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true)
+    expect(out).not.toMatch(/["<>#](?!.*,)/)
+    expect(decodeURIComponent(out.split(',')[1])).toBe('<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#fff"/></svg>')
+  })
+  it('leaves an already usable address alone', () => {
+    expect(qrAddress('data:image/png;base64,AAAA')).toBe('data:image/png;base64,AAAA')
+    expect(qrAddress('data:image/svg+xml;utf-8,%3Csvg%3E')).toBe('data:image/svg+xml;utf-8,%3Csvg%3E')
   })
 })
