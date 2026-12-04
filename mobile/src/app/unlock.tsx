@@ -37,7 +37,7 @@ export default function Unlock() {
         api.auth.unlock()
         resetTo('/home')
       } else {
-        setError('That didn’t work. Try again, or sign in with your phone number.')
+        setError('That didn’t work. Try again, or sign in again with your email.')
       }
     } catch {
       setAvailable(false)
@@ -64,7 +64,7 @@ export default function Unlock() {
           style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
         >
           <Text variant="small" color={colors.mossDeep} style={{ textDecorationLine: 'underline' }}>
-            Sign in with my phone number instead
+            Sign in again with my email instead
           </Text>
         </Pressable>
       }

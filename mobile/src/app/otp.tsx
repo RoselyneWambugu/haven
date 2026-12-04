@@ -146,7 +146,7 @@ export default function Otp() {
         ) : null}
       </View>
       <Text variant="caption" muted align="center">
-        One account per phone number. After {CONFIG.otpMaxAttempts} wrong tries the code is locked for {CONFIG.otpLockMinutes} minutes.
+        One account per email. After {CONFIG.otpMaxAttempts} wrong tries the code is locked for {CONFIG.otpLockMinutes} minutes.
       </Text>
     </Screen>
   )

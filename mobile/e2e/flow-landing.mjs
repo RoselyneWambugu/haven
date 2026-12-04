@@ -53,6 +53,12 @@ await step('sign-in-goes-to-login', async () => {
   if ((await tid('nav-download').count()) !== 0) throw new Error('the top bar should not have a Get the app button')
   await tid('signin-member').click()
   await page.waitForURL('**/login')
+  // Log in is by email (or Google): no phone number box, and an email route.
+  await tid('login').waitFor()
+  if (await tid('login').getByText('Phone number', { exact: false }).count()) throw new Error('log in should not ask for a phone number')
+  if (await tid('login-phone').count()) throw new Error('the phone field is still on Log in')
+  await tid('login-with-email').click()
+  await tid('login-email').waitFor()
 })
 await step('the-landing-page-has-no-urgent-help-button', async () => {
   await page.goto(`${BASE}/`)

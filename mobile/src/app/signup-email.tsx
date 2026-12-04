@@ -68,14 +68,9 @@ export default function SignupEmail() {
       <Field testID="signup-email-again" label="Password again" value={again} onChangeText={(v) => { setAgain(v); setErrors({}) }} secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" error={errors.again} />
       {errors.form ? <Banner tone="clay">{errors.form}</Banner> : null}
       {staffOrTherapist ? null : (
-        <>
-          <Banner tone="green" icon="lock">
-            This stays private. Others only ever see your pen name and avatar.
-          </Banner>
-          <Text variant="caption" muted>
-            Already have an Echo account with your phone? Log in with your phone, then add an email and password under Settings, Sign-in methods, so you keep one account.
-          </Text>
-        </>
+        <Banner tone="green" icon="lock">
+          This stays private. Others only ever see your pen name and avatar.
+        </Banner>
       )}
       <View style={{ flex: 1 }} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, alignItems: 'center' }}>

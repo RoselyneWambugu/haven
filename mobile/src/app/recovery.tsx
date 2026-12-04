@@ -8,10 +8,10 @@ import { Text } from '@/components/Text'
 import { resetTo } from '@/lib/nav'
 import { Sketch } from '@/components/Sketch'
 
-type Option = 'device' | 'number' | 'other'
+type Option = 'device' | 'email' | 'other'
 
 /**
- * Lost phone or new number (PRD ACC-17, D42). The account stays locked and nothing is deleted
+ * Lost device or lost access to your email (PRD ACC-17, D42). The account stays locked and nothing is deleted
  * while a person checks. In this demo the request is only acknowledged.
  */
 export default function Recovery() {
@@ -39,9 +39,9 @@ export default function Recovery() {
           <Banner tone="green" icon="check" title="We’ve got your request">
             {option === 'device'
               ? 'Open Echo on your other device and approve this sign-in. It will ask you to confirm.'
-              : option === 'number'
-                ? 'A person will check your ID and a selfie against the ones you registered with. It usually takes a few days. We’ll text your new number when it’s done.'
-                : 'Our support team will contact you in the app or by text.'}
+              : option === 'email'
+                ? 'A person will check your ID and a selfie against the ones you registered with. It usually takes a few days. We’ll write to your new email when it’s done.'
+                : 'Our support team will contact you in the app or by email.'}
           </Banner>
           <Text variant="small" muted>
             While we check, the account stays locked. Nobody can use it, and nothing is deleted.
@@ -50,7 +50,7 @@ export default function Recovery() {
       ) : (
         <>
           <Radio testID="rec-device" selected={option === 'device'} onPress={() => setOption('device')} label="I’m signed in on another device" sub="Approve this sign-in from there." />
-          <Radio testID="rec-number" selected={option === 'number'} onPress={() => setOption('number')} label="I have a new phone number" sub="Confirm it’s you with your ID and a selfie. A person reviews it." />
+          <Radio testID="rec-email" selected={option === 'email'} onPress={() => setOption('email')} label="I can’t get into my email" sub="Confirm it’s you with your ID and a selfie. A person reviews it." />
           <Radio testID="rec-other" selected={option === 'other'} onPress={() => setOption('other')} label="Something else" sub="Contact support with details." />
           <Banner tone="green" icon="lock">
             While we check, the account stays locked. Nobody can use it, and nothing is deleted.

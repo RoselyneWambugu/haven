@@ -12,7 +12,7 @@ export default function Settings() {
       <View>
         <Row testID="set-notifications" icon="bell" title="Notifications" onPress={() => go('/settings/notifications')} />
         <Row testID="set-privacy" icon="eye" title="Privacy and data" onPress={() => go('/settings/privacy')} />
-        {REMOTE ? <Row testID="set-sign-in-methods" icon="lock" title="Sign-in methods" sub="Phone, Google, email and password" onPress={() => go('/settings/sign-in-methods')} /> : null}
+        {REMOTE ? <Row testID="set-sign-in-methods" icon="lock" title="Sign-in methods" sub="Google, email and password" onPress={() => go('/settings/sign-in-methods')} /> : null}
         <Row testID="set-security" icon="lock" title="Security" onPress={() => go('/settings/security')} />
         <Row icon="help" title="Help" onPress={() => go('/help')} />
         <Row testID="set-feedback" icon="pencil" title="Send feedback" sub="An idea, or something that is broken" onPress={() => go('/settings/feedback')} />

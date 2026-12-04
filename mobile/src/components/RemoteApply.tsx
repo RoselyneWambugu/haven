@@ -14,7 +14,7 @@ import { ApplyProgress } from '@/components/ApplyProgress'
 import { DocumentUpload } from '@/components/DocumentUpload'
 import { update, useDb } from '@/store/db'
 
-/** Applying to join Echo as a therapist, on the real backend: sign in with a phone, send the details, and follow the decision. */
+/** Applying to join Echo as a therapist, on the real backend: sign up with Google or an email, send the details, and follow the decision. */
 export function RemoteApply() {
   const app = useDb((s) => s.application)
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
