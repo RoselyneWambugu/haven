@@ -168,7 +168,7 @@ await step('apply-flow', async () => {
   await tid('portal-sign-in').waitFor()
   await page.evaluate(() => window.__echo.demo.reset())
   await page.waitForTimeout(500)
-  await tid('portal-apply').click()
+  await page.goto('http://localhost:8093/portal/apply')
   await tid('apply-signin').waitFor()
   if (!/Step 1 of 4/.test(await tid('apply-progress').getAttribute('aria-label') ?? '')) throw new Error('the first screen should say step 1 of 4')
   await shot('71a-apply-step1')

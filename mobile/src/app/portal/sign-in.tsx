@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
+import { ScrollView, useWindowDimensions, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import { api } from '@/api'
 import { Button } from '@/components/Button'
@@ -8,13 +8,10 @@ import { Panel } from '@/components/Portal'
 import { Text } from '@/components/Text'
 import { REMOTE } from '@/backend/client'
 import { THERAPISTS } from '@/data/seed'
-import { go } from '@/lib/nav'
 import { useDb } from '@/store/db'
-import { colors } from '@/theme'
 
 /** Therapists sign in separately from members: with Google, or an email and password. The demo signs in as one seeded therapist. */
 export default function PortalSignIn() {
-  const app = useDb((s) => s.portal?.application ?? 'none')
   const signedIn = useDb((s) => s.portal?.signedIn ?? false)
   const demo = THERAPISTS.find((t) => t.id === 't-amina') ?? THERAPISTS[0]
 
@@ -49,24 +46,6 @@ export default function PortalSignIn() {
             />
           </Panel>
         )}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: 6 }}>
-          <Text variant="small" muted>
-            {app === 'none' ? 'New to Echo?' : 'Your application'}
-          </Text>
-          <Pressable testID="portal-apply" accessibilityRole="button" onPress={() => go('/portal/apply')} style={{ minHeight: 40, justifyContent: 'center' }}>
-            <Text variant="small" bold color={colors.mossDeep} style={{ textDecorationLine: 'underline' }}>
-              {app === 'none' ? 'Apply to join Echo' : 'See my application'}
-            </Text>
-          </Pressable>
-          <Text variant="small" muted>
-            ·
-          </Text>
-          <Pressable testID="portal-staff" accessibilityRole="button" onPress={() => go('/staff/sign-in')} style={{ minHeight: 40, justifyContent: 'center' }}>
-            <Text variant="small" color={colors.mossDeep} style={{ textDecorationLine: 'underline' }}>
-              Echo staff sign-in
-            </Text>
-          </Pressable>
-        </View>
       </View>
     </ScrollView>
   )
