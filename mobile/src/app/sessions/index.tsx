@@ -10,6 +10,8 @@ import { Card, EmptyState, SectionLabel } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { THERAPISTS } from '@/data/seed'
 import { now } from '@/lib/clock'
+import { Sketch } from '@/components/Sketch'
+import { sketchFor } from '@/lib/sketches'
 import { go } from '@/lib/nav'
 import { dayAndClock } from '@/lib/time'
 import { useDb } from '@/store/db'
@@ -62,7 +64,10 @@ export default function Sessions() {
   }
   return (
     <Screen testID="sessions" header={<TopBar back />}>
-      <Text variant="title">My sessions</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+        <Text variant="title">My sessions</Text>
+        <Sketch testID="sessions-sketch" text={sketchFor('sessions', now())} deco="underline" tilt={-4} size={22} align="right" />
+      </View>
       {upcoming.length ? (
         <>
           <SectionLabel>Upcoming</SectionLabel>

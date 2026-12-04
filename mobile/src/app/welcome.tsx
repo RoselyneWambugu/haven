@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { Animated, Easing, Platform, View, useWindowDimensions } from 'react-native'
+import { Animated, Easing, Platform, View } from 'react-native'
 import { Button } from '@/components/Button'
 import { useReducedMotion } from '@/components/Art'
-import { Bloom, Ornament } from '@/components/Bloom'
+import { Botanical } from '@/components/Botanicals'
+import { Photo } from '@/components/Photo'
+import { Sketch } from '@/components/Sketch'
 import { Screen, TopBar } from '@/components/Layout'
 import { Text } from '@/components/Text'
 import { useT } from '@/i18n'
 import { go } from '@/lib/nav'
-import { colors } from '@/theme'
+import { colors, font } from '@/theme'
 
 const native = Platform.OS !== 'web'
 const WORD_MS = 110
@@ -29,41 +31,13 @@ function Words({ text, start, reduced, italic, color }: { text: string; start: n
     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
       {words.map((w, i) => (
         <Animated.View key={i} style={{ opacity: v[i], transform: [{ translateY: v[i].interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }}>
-          <Text variant="display" italic={italic} color={color} style={{ fontSize: 40, lineHeight: 44 }}>
+          <Text variant="display" color={color} style={italic ? { fontFamily: font.hand, fontSize: 50, lineHeight: 46, letterSpacing: 0 } : { fontSize: 40, lineHeight: 44 }}>
             {w}
             {i < words.length - 1 ? ' ' : ''}
           </Text>
         </Animated.View>
       ))}
     </View>
-  )
-}
-
-/** The flower opens into place and then stays still. */
-function Flower({ reduced }: { reduced: boolean }) {
-  const { width } = useWindowDimensions()
-  const w = Math.min(Math.max(width, 360) * 1.2, 620)
-  const enter = useRef(new Animated.Value(reduced ? 1 : 0)).current
-  useEffect(() => {
-    if (reduced) return enter.setValue(1)
-    const run = Animated.timing(enter, { toValue: 1, duration: 1800, easing: Easing.out(Easing.cubic), useNativeDriver: native })
-    run.start()
-    return () => run.stop()
-  }, [reduced, enter])
-  return (
-    <Animated.View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        position: 'absolute', width: w, height: w * 1.12, right: -w * 0.4, top: -w * 0.28, opacity: enter,
-        transform: [
-          { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) },
-          { rotate: enter.interpolate({ inputRange: [0, 1], outputRange: ['-14deg', '0deg'] }) },
-        ],
-      }}
-    >
-      <Bloom background="transparent" glow={false} />
-    </Animated.View>
   )
 }
 
@@ -74,29 +48,36 @@ export default function Welcome() {
   const rest = useRef(new Animated.Value(reduced ? 1 : 0)).current
   useEffect(() => {
     if (reduced) return rest.setValue(1)
-    const id = setTimeout(() => Animated.timing(rest, { toValue: 1, duration: 800, useNativeDriver: native }).start(), 2400)
+    const id = setTimeout(() => Animated.timing(rest, { toValue: 1, duration: 800, useNativeDriver: native }).start(), 1800)
     return () => clearTimeout(id)
   }, [reduced, rest])
   return (
-    <Screen testID="welcome" dark scroll={false} header={<TopBar logo dark />} gap={16} backdrop={<Flower reduced={reduced} />}
+    <Screen testID="welcome" scroll={false} bare header={<TopBar logo />} gap={16}
       footer={
         <>
-          <Button testID="get-started" variant="light" label={t('Get started')} onPress={() => go('/who')} />
-          <Button testID="have-account" label={t('I already have an account')} variant="lightGhost" onPress={() => go('/login')} />
-          <Text variant="caption" align="center" color={colors.lichen}>
+          <Button testID="get-started" label={t('Get started')} onPress={() => go('/who')} />
+          <Button testID="have-account" label={t('I already have an account')} variant="ghost" onPress={() => go('/login')} />
+          <Text variant="caption" align="center" muted>
             Echo is peer support, not emergency care.
           </Text>
         </>
       }
     >
-      <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 4, paddingBottom: 12 }}>
-        <View accessibilityRole="header" accessibilityLabel={`${t('A space to speak.')} ${t('Someone to listen.')}`}>
-          <Words text={t('A space to speak.')} start={500} reduced={reduced} color={colors.paper} />
-          <Words text={t('Someone to listen.')} start={1300} reduced={reduced} italic color={colors.sun} />
+      <View style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: 8, gap: 18 }}>
+        <View style={{ flex: 1, maxHeight: 440, minHeight: 170 }}>
+          <Photo scene="forest-mist" style={{ flex: 1, borderRadius: 32 }} />
+          <Botanical name="lotus-corner" size={170} opacity={0.95} style={{ right: -34, bottom: -52 }} />
+          <Botanical name="leaves-edge" size={150} opacity={0.95} style={{ left: -34, bottom: -44 }} />
+          <View style={{ position: 'absolute', top: 16, left: 18 }}>
+            <Sketch text="Small steps, big healing" deco="arrow" tilt={-4} size={22} color={colors.milk} />
+          </View>
         </View>
-        <Animated.View style={{ opacity: rest, gap: 10, marginTop: 10 }}>
-          <Ornament width={96} />
-          <Text variant="body" color={colors.lichen}>
+        <View accessibilityRole="header" accessibilityLabel={`${t('A space to speak.')} ${t('Someone to listen.')}`}>
+          <Words text={t('A space to speak.')} start={400} reduced={reduced} color={colors.ink} />
+          <Words text={t('Someone to listen.')} start={1100} reduced={reduced} italic color={colors.sage} />
+        </View>
+        <Animated.View style={{ opacity: rest }}>
+          <Text variant="body" muted>
             Talk anonymously with people who understand, or with a verified therapist.
           </Text>
         </Animated.View>

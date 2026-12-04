@@ -4,6 +4,9 @@ import { Avatar, Face, type Mood } from '@/components/Art'
 import { Button } from '@/components/Button'
 import { Badge } from '@/components/Controls'
 import { Icon } from '@/components/Icon'
+import { Photo } from '@/components/Photo'
+import { Doodle, Sketch } from '@/components/Sketch'
+import { sketchFor } from '@/lib/sketches'
 import { HelpIcon, Screen, TopBar } from '@/components/Layout'
 import { Banner, Card } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -13,7 +16,7 @@ import { planState } from '@/lib/plan'
 import { dayAndClock, eat } from '@/lib/time'
 import { THERAPISTS } from '@/data/seed'
 import { useDb } from '@/store/db'
-import { colors } from '@/theme'
+import { colors, font } from '@/theme'
 
 const MOODS: { value: Mood; label: string }[] = [
   { value: 1, label: 'Very low' },
@@ -47,6 +50,7 @@ export default function Home() {
 
   return (
     <Screen tab testID="home" header={<TopBar avatar urgent={false} right={<HelpIcon />} />}>
+      <Sketch testID="home-sketch-top" text={sketchFor('home-top', now())} deco="arrow" tilt={-3} size={24} />
       <View>
         <Text variant="title">
           {greeting()}, {account?.public.penName ?? ''}
@@ -99,22 +103,36 @@ export default function Home() {
       ) : null}
 
       {next && therapist ? (
-        <Card onPress={() => go(`/sessions/${next.id}`)} testID="home-next-session" accessibilityLabel={`Next session with ${therapist.name}, ${dayAndClock(next.start)}`}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Icon name="cal" size={22} color={colors.mossDeep} />
-            <View style={{ flex: 1 }}>
-              <Text variant="small" muted>
+        <Pressable
+          onPress={() => go(`/sessions/${next.id}`)}
+          testID="home-next-session"
+          accessibilityRole="button"
+          accessibilityLabel={`Next session with ${therapist.name}, ${dayAndClock(next.start)}`}
+          style={{ borderRadius: 28, overflow: 'hidden', minHeight: 150, justifyContent: 'flex-end' }}
+        >
+          <Photo scene="forest-dusk" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(22,32,28,0.42)' }} />
+          <View style={{ padding: 18, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="cal" size={18} color={colors.milk} />
+              <Text variant="small" color={colors.milk}>
                 Next session
               </Text>
-              <Text variant="h3">{therapist.name}</Text>
-              <Text variant="small">{dayAndClock(next.start)}</Text>
+              <View style={{ flex: 1 }} />
+              <Badge label={next.mode === 'video' ? 'Video' : next.mode === 'voice' ? 'Voice' : 'Chat'} />
             </View>
-            <Badge label={next.mode === 'video' ? 'Video' : next.mode === 'voice' ? 'Voice' : 'Chat'} />
+            <Text variant="h2" color={colors.milk} style={{ fontFamily: font.sansBold }}>
+              {therapist.name}
+            </Text>
+            <Text variant="small" color={colors.lichen}>
+              {dayAndClock(next.start)}
+            </Text>
           </View>
-        </Card>
+        </Pressable>
       ) : null}
 
-      <Card tone="lichen" testID="home-chats-card">
+      <Card tone="milk" testID="home-chats-card" style={{ overflow: 'hidden' }}>
+        <Photo scene="room-warm" style={{ height: 84, marginHorizontal: -16, marginTop: -16, marginBottom: 12 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text variant="h3">Ongoing conversations</Text>
           {unread > 0 ? <Badge tone="sun" label={`${unread} new`} /> : null}
@@ -171,6 +189,11 @@ export default function Home() {
           </View>
         </Card>
       ) : null}
+
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 6, paddingTop: 6 }}>
+        <Doodle name="sprout" size={44} color={colors.sage} opacity={0.9} />
+        <Sketch testID="home-sketch-bottom" text={sketchFor('home-bottom', now())} deco="underline" tilt={-3} size={26} align="right" />
+      </View>
     </Screen>
   )
 }

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { View } from 'react-native'
-import { Portrait } from '@/components/Art'
+import { Photo, Portrait } from '@/components/Photo'
+import { Doodle, Sketch } from '@/components/Sketch'
+import { sketchFor } from '@/lib/sketches'
 import { Badge } from '@/components/Controls'
 import { Icon } from '@/components/Icon'
 import { usePlan } from '@/components/PlanGate'
@@ -20,6 +22,7 @@ import { go } from '@/lib/nav'
 import { liveStars, ratingLabel, summarise } from '@/lib/ratings'
 import { useDb } from '@/store/db'
 import { useNow } from '@/store/useNow'
+import { now as clockMs } from '@/lib/clock'
 import { useMoney } from '@/store/useMoney'
 import { colors } from '@/theme'
 
@@ -50,12 +53,17 @@ export default function Therapists() {
   const rows = filterTherapists(THERAPISTS, sessions, filters, clockNow, sort, langs)
   return (
     <Screen tab testID="therapists" header={<TopBar avatar />}>
-      <Text variant="title">Therapists</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+        <Text variant="title">Therapists</Text>
+        <Sketch testID="therapists-sketch" text={sketchFor('therapists', clockMs())} deco="smile" tilt={-5} size={24} align="right" />
+      </View>
       <Text variant="small" muted>
         Every therapist is licensed and checked by our team. Sessions are 45 minutes, by chat, voice or video.
       </Text>
       {nextUp.next ? (
-        <View testID="next-session" style={{ backgroundColor: colors.fern, borderRadius: 22, padding: 16, gap: 4 }}>
+        <View testID="next-session" style={{ backgroundColor: colors.fern, borderRadius: 28, padding: 18, gap: 4, overflow: 'hidden' }}>
+          <Photo scene="hills-dawn" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.55 }} />
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(22,32,28,0.5)' }} />
           <Text variant="caption" color={colors.lichenDeep}>Your next session</Text>
           <Text variant="h3" color={colors.paper}>{nextTherapist?.name ?? 'Your therapist'}</Text>
           <Text variant="small" color={colors.lichenDeep}>
@@ -106,7 +114,7 @@ export default function Therapists() {
         rows.map(({ therapist: t, slots }) => (
           <Card key={t.id} testID={`therapist-${t.id}`} onPress={() => go(`/therapists/${t.id}`)} accessibilityLabel={`${t.name}, ${t.title}`}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <Portrait tone={t.tone} width={64} height={76} />
+              <Portrait id={t.id} style={{ width: 84, height: 104, borderRadius: 20 }} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="h3">{t.name}</Text>
                 <Text variant="small" muted>
@@ -139,6 +147,10 @@ export default function Therapists() {
         </EmptyState>
       )}
 
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingTop: 6 }}>
+        <Doodle name="heart" size={30} color={colors.sage} opacity={0.9} />
+        <Sketch text="Asking for help is brave" deco="underline" tilt={-2} size={22} align="center" />
+      </View>
     </Screen>
   )
 }

@@ -24,7 +24,9 @@ export function HelpFab() {
   const insets = useSafeAreaInsets()
   if (!showsHelpButton(first, signedIn, locked)) return null
   // The tab pages have a bar along the bottom; the button floats above it.
-  const bottom = (first === '(tabs)' ? 98 : 84) + insets.bottom
+  const onTabs = first === '(tabs)'
+  const size = onTabs ? 62 : 52
+  const bottom = onTabs ? Math.max(insets.bottom, 10) : 84 + insets.bottom
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { zIndex: 20 }]}>
       <Pressable
@@ -32,9 +34,9 @@ export function HelpFab() {
         accessibilityRole="button"
         accessibilityLabel={unread ? `Help, ${unread} new` : 'Help'}
         onPress={() => go('/help')}
-        style={{ position: 'absolute', right: 14, bottom, width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fern, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 }}
+        style={{ position: 'absolute', right: 16, bottom, width: size, height: size, borderRadius: size / 2, backgroundColor: colors.fern, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}
       >
-        <Icon name="help" size={22} color={colors.paper} />
+        <Icon name="help" size={onTabs ? 26 : 24} color={colors.paper} />
         {unread ? <View style={{ position: 'absolute', top: 6, right: 6, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.sun }} /> : null}
       </Pressable>
     </View>

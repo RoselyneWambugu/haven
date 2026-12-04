@@ -5,6 +5,10 @@ import type { Episode } from '@/api/types'
 import { Button } from '@/components/Button'
 import { Icon } from '@/components/Icon'
 import { LoadingBar } from '@/components/LoadingBar'
+import { Photo } from '@/components/Photo'
+import { Sketch } from '@/components/Sketch'
+import { sketchFor } from '@/lib/sketches'
+import type { Scene } from '@/lib/photos'
 import { Screen, TopBar } from '@/components/Layout'
 import { PlanGate, usePlan } from '@/components/PlanGate'
 import { Banner, EmptyState } from '@/components/Surfaces'
@@ -15,11 +19,16 @@ import { go } from '@/lib/nav'
 import { relative } from '@/lib/time'
 import { colors } from '@/theme'
 
+const SCENES: Scene[] = ['forest-mist', 'sea-day', 'hills-dawn', 'forest-dusk', 'room-warm', 'sea-night']
+/** The poster, or a drawn picture when an episode has none yet (steady for the same episode). */
 function Poster({ e, height }: { e: Episode; height: number }) {
+  let h = 0
+  for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   return (
-    <View style={{ height, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.fern, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ height, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.fern, alignItems: 'center', justifyContent: 'center' }}>
+      {!e.posterUrl ? <Photo scene={SCENES[h % SCENES.length]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /> : null}
       {e.posterUrl ? <Image accessibilityIgnoresInvertColors source={{ uri: e.posterUrl }} style={{ position: 'absolute', width: '100%', height }} resizeMode="cover" /> : null}
-      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(250,246,236,0.9)', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(252,251,248,0.92)', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="play" size={24} color={colors.fern} />
       </View>
     </View>
@@ -46,7 +55,10 @@ export default function Watch() {
   const { latest, earlier } = newestFirst(list ?? [])
   return (
     <Screen tab testID="watch" header={<TopBar avatar />}>
-      <Text variant="title">Watch</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+        <Text variant="title">Watch</Text>
+        <Sketch testID="watch-sketch" text={sketchFor('watch', now())} deco="arrow" tilt={-4} size={22} align="right" />
+      </View>
       <Text variant="small" muted>
         Conversations from the Echo team. New episodes land here.
       </Text>

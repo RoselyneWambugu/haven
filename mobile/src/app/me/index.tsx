@@ -6,6 +6,8 @@ import { Badge } from '@/components/Controls'
 import { Screen, TopBar } from '@/components/Layout'
 import { Banner, Card, Row } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
+import { Sketch } from '@/components/Sketch'
+import { sketchFor } from '@/lib/sketches'
 import { now } from '@/lib/clock'
 import { ageBandLabel } from '@/lib/identity'
 import { go, resetTo } from '@/lib/nav'
@@ -22,6 +24,7 @@ export default function Me() {
   const plan = sub ? PLANS.find((p) => p.id === sub.planId)?.label : null
   return (
     <Screen testID="me" header={<TopBar back title="Me" />}>
+      <Sketch testID="me-sketch" text={sketchFor('me', now())} deco="smile" tilt={-3} size={24} />
       <Card tone="lichen">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Avatar kind={account.public.avatar} size={64} />

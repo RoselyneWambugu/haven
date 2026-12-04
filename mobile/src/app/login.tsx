@@ -10,6 +10,8 @@ import { GoogleButton } from '@/components/GoogleButton'
 import { Screen, TopBar } from '@/components/Layout'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
+import { Sketch } from '@/components/Sketch'
+import { Photo } from '@/components/Photo'
 import { go, replace } from '@/lib/nav'
 import { colors } from '@/theme'
 
@@ -30,6 +32,10 @@ export default function Login() {
 
   return (
     <Screen testID="login" keyboard header={<TopBar back />} footer={<Button testID="login-send" label="Send code" onPress={send} />}>
+      <View style={{ height: 120, borderRadius: 28, overflow: 'hidden', justifyContent: 'flex-end', padding: 14 }}>
+        <Photo scene="sea-day" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+        <Sketch text="Welcome back" deco="smile" tilt={-3} size={30} color={colors.milk} />
+      </View>
       <Text variant="title">Log in to Echo</Text>
       <Text variant="body" muted>
         We’ll text you a 6-digit code. No password needed.

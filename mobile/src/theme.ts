@@ -1,48 +1,51 @@
-/** Design tokens. The palette is ivory, sage, emerald, forest and antique gold; clay is kept for urgent help and errors. */
+/** Design tokens. The look is warm off-white, a deep green-black for actions, sage highlights and antique gold; clay is kept for urgent help and errors. */
 export const colors = {
-  /** Ivory: the page. */
-  paper: '#F2EBDD',
-  /** A lighter ivory for cards and fields that sit on the page. */
-  milk: '#FAF6EC',
-  /** Sage, thinned: soft panels and chips. */
-  lichen: '#DDE4D3',
-  lichenDeep: '#BFCDB8',
+  /** Warm off-white: the page. */
+  paper: '#F6F5F0',
+  /** A lighter off-white for cards and fields that sit on the page. */
+  milk: '#FCFBF8',
+  /** Sage, thinned: soft panels, chips and highlights. */
+  lichen: '#DCE3D3',
+  lichenDeep: '#C3CFBA',
   /** Sage, as it is in the palette. */
   sage: '#78947F',
-  /** Emerald: the brand colour for buttons and marks. */
-  moss: '#185844',
-  /** Emerald, deepened: links and text on light, pressed states. */
-  mossDeep: '#12453A',
+  /** The action colour: a deep green-black for buttons, active states and marks. */
+  moss: '#1F2B26',
+  /** The same, deepened: links and text on light, pressed states. */
+  mossDeep: '#16201C',
   /** Forest: dark panels, footers and the strongest text. */
-  fern: '#102F27',
-  /** Chocolate brown, from darkest to lightest: warm dark panels, own chat bubbles, selected tabs and headings. */
-  cocoa: '#3B2419',
-  chocolate: '#5C3A28',
-  mocha: '#8B5E43',
-  latte: '#EADBC4',
-  /** Text is a dark chocolate rather than green-black, so the whole app reads warm. */
-  ink: '#2B1B13',
-  muted: '#6A5547',
-  line: '#DACBB3',
-  /** Antique gold: accents, rules and marks. Too light for text on ivory; use sunInk for gold text. */
+  fern: '#17211D',
+  /** Greens from darkest to lightest: dark panels, own chat bubbles, selected tabs and headings. (Named for the browns they replaced.) */
+  cocoa: '#1F2B26',
+  chocolate: '#33423B',
+  mocha: '#6B7A70',
+  latte: '#E7EADF',
+  /** Text is a near-black green. */
+  ink: '#1E2723',
+  muted: '#5F6A63',
+  line: '#E4E1D8',
+  /** Antique gold: accents and marks. Too light for text on off-white; use sunInk for gold text. */
   sun: '#B08A4F',
-  sunSoft: '#EADBC4',
+  sunSoft: '#F1E8D2',
   sunInk: '#5B3F1A',
   clay: '#B2412B',
   claySoft: '#F3DDD3',
   white: '#FFFFFF',
   /** The page behind the app column on wide screens (web). */
-  backdrop: '#E5D9C4',
+  backdrop: '#E9E7DF',
 } as const
 
 export const font = {
-  serif: 'Fraunces_400Regular',
-  serifMedium: 'Fraunces_500Medium',
-  serifItalic: 'Fraunces_400Regular_Italic',
-  sans: 'AtkinsonHyperlegibleNext_400Regular',
-  sansItalic: 'AtkinsonHyperlegibleNext_400Regular_Italic',
-  sansSemi: 'AtkinsonHyperlegibleNext_600SemiBold',
-  sansBold: 'AtkinsonHyperlegibleNext_700Bold',
+  serif: 'Outfit_500Medium',
+  serifMedium: 'Outfit_500Medium',
+  serifItalic: 'Outfit_400Regular',
+  sans: 'Outfit_400Regular',
+  sansItalic: 'Outfit_400Regular',
+  sansSemi: 'Outfit_500Medium',
+  sansBold: 'Outfit_600SemiBold',
+  light: 'Outfit_300Light',
+  /** The handwritten notes and sketches. */
+  hand: 'Caveat_500Medium',
 } as const
 
 export const radius = { lg: 28, md: 20, sm: 14, pill: 999 } as const

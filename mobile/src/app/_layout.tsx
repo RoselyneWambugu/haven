@@ -3,14 +3,12 @@ import { AppState, Platform, StyleSheet, View } from 'react-native'
 import { Stack, router, useRootNavigationState, useSegments } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useFonts } from 'expo-font'
+import { Outfit_300Light } from '@expo-google-fonts/outfit/300Light'
+import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular'
+import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium'
+import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold'
+import { Caveat_500Medium } from '@expo-google-fonts/caveat/500Medium'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular'
-import { Fraunces_400Regular_Italic } from '@expo-google-fonts/fraunces/400Regular_Italic'
-import { Fraunces_500Medium } from '@expo-google-fonts/fraunces/500Medium'
-import { AtkinsonHyperlegibleNext_400Regular } from '@expo-google-fonts/atkinson-hyperlegible-next/400Regular'
-import { AtkinsonHyperlegibleNext_400Regular_Italic } from '@expo-google-fonts/atkinson-hyperlegible-next/400Regular_Italic'
-import { AtkinsonHyperlegibleNext_600SemiBold } from '@expo-google-fonts/atkinson-hyperlegible-next/600SemiBold'
-import { AtkinsonHyperlegibleNext_700Bold } from '@expo-google-fonts/atkinson-hyperlegible-next/700Bold'
 import { api, resumeBackground } from '@/api'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { SecurityAlert } from '@/components/SecurityAlert'
@@ -120,15 +118,7 @@ function Notifier() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Fraunces_400Regular,
-    Fraunces_400Regular_Italic,
-    Fraunces_500Medium,
-    AtkinsonHyperlegibleNext_400Regular,
-    AtkinsonHyperlegibleNext_400Regular_Italic,
-    AtkinsonHyperlegibleNext_600SemiBold,
-    AtkinsonHyperlegibleNext_700Bold,
-  })
+  const [fontsLoaded, fontError] = useFonts({ Outfit_300Light, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Caveat_500Medium })
   const [ready, setReady] = useState(false)
   useAppLock()
 

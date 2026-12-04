@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F2EBDD",
+    "backgroundColor": "#F6F5F0",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "ke.echo.app",
@@ -20,7 +20,7 @@
     "android": {
       "package": "ke.echo.app",
       "adaptiveIcon": {
-        "backgroundColor": "#102F27",
+        "backgroundColor": "#16201C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -36,8 +36,8 @@
       "favicon": "./assets/favicon.png",
       "name": "Echo",
       "shortName": "Echo",
-      "backgroundColor": "#F2EBDD",
-      "themeColor": "#102F27",
+      "backgroundColor": "#F6F5F0",
+      "themeColor": "#16201C",
       "description": "A space to speak. Someone to listen."
     },
     "plugins": [
@@ -45,7 +45,7 @@
       "expo-secure-store",
       "expo-font",
       ["expo-local-authentication", { "faceIDPermission": "Echo uses Face ID to keep your conversations private." }],
-      ["expo-splash-screen", { "backgroundColor": "#102F27", "image": "./assets/splash-icon.png", "imageWidth": 160 }],
+      ["expo-splash-screen", { "backgroundColor": "#16201C", "image": "./assets/splash-icon.png", "imageWidth": 160 }],
       ["expo-notifications", { "color": "#185844", "defaultChannel": "sessions" }]
     ]
   }

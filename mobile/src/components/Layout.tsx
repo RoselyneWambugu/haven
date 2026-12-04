@@ -8,6 +8,7 @@ import { useDb } from '@/store/db'
 import { useNow } from '@/store/useNow'
 import { colors, DOCK_SPACE, MAX_WIDTH } from '@/theme'
 import { Avatar, LogoMark } from './Art'
+import { EdgeBlooms } from './Botanicals'
 import { Count, Pill } from './Controls'
 import { Icon } from './Icon'
 import { Text } from './Text'
@@ -105,7 +106,7 @@ export function TopBar({
 // ---------------------------------------------------------------------------
 
 export function Screen({
-  children, header, footer, scroll = true, tab, dark, padded = true, gap = 14, testID, keyboard, backdrop,
+  children, header, footer, scroll = true, tab, dark, padded = true, gap = 14, testID, keyboard, backdrop, bare,
 }: {
   children?: React.ReactNode
   header?: React.ReactNode
@@ -115,6 +116,8 @@ export function Screen({
   dark?: boolean
   /** Drawn behind the header and the content, edge to edge (a large illustration, for example). */
   backdrop?: React.ReactNode
+  /** No lotus and leaves at the edges (they are on by default, on light screens). */
+  bare?: boolean
   padded?: boolean
   gap?: number
   testID?: string
@@ -125,7 +128,7 @@ export function Screen({
   const body = (
     <View style={{ flex: 1, backgroundColor: bg }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      {backdrop ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>{backdrop}</View> : null}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>{backdrop ?? (bare ? null : <EdgeBlooms tab={tab} tone={dark ? 'dark' : 'light'} />)}</View>
       <View style={{ paddingTop: insets.top, paddingHorizontal: padded ? 18 : 0 }}>{header}</View>
       {scroll ? (
         <ScrollView
@@ -207,14 +210,16 @@ export function TabBar({ state, navigateToTab, navigation }: TabBarProps) {
               onPress={() => pressTab(r)}
               style={styles.tab}
             >
-              <View style={[styles.iconPill, on ? { backgroundColor: colors.latte } : null]}>
-                <Icon name={meta.icon} size={22} color={on ? colors.chocolate : colors.muted} />
+              <View style={styles.iconPill}>
+                <Icon name={meta.icon} size={23} color={on ? colors.ink : colors.mocha} />
                 {badge > 0 ? <View style={styles.badge} /> : null}
                 {r.name === 'therapists' && sub > 0 && !on ? <View style={styles.badge} /> : null}
               </View>
-              <Text variant="caption" bold={on} color={on ? colors.cocoa : colors.muted} numberOfLines={1}>
-                {label}
-              </Text>
+              {on ? (
+                <Text variant="caption" bold color={colors.ink} numberOfLines={1} style={{ fontSize: 10.5, lineHeight: 12, marginTop: 1 }}>
+                  {label}
+                </Text>
+              ) : null}
             </Pressable>
           )
         })}
@@ -229,9 +234,9 @@ const styles = StyleSheet.create({
   topRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
   footer: { paddingHorizontal: 18, paddingTop: 10, gap: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  dockWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 14, maxWidth: MAX_WIDTH, alignSelf: 'center', width: '100%' },
-  dock: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', backgroundColor: colors.milk, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 8, borderWidth: 1, borderColor: colors.line, shadowColor: colors.cocoa, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-  tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 52 },
-  iconPill: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999 },
-  badge: { position: 'absolute', top: 2, right: 8, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.sun },
+  dockWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingLeft: 16, paddingRight: 92, maxWidth: MAX_WIDTH, alignSelf: 'center', width: '100%' },
+  dock: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', backgroundColor: colors.milk, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 6, height: 62, borderWidth: 1, borderColor: colors.line, shadowColor: colors.ink, shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 50 },
+  iconPill: { paddingHorizontal: 8, paddingVertical: 2 },
+  badge: { position: 'absolute', top: 0, right: 4, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.sun },
 })

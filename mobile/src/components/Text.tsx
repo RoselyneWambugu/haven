@@ -4,15 +4,15 @@ import { colors, font } from '@/theme'
 export type Variant = 'display' | 'title' | 'h2' | 'h3' | 'body' | 'small' | 'caption' | 'label' | 'quote'
 
 const base: Record<Variant, TextStyle> = {
-  display: { fontFamily: font.serif, fontSize: 38, lineHeight: 40, letterSpacing: -0.6 },
-  title: { fontFamily: font.serif, fontSize: 31, lineHeight: 34, letterSpacing: -0.3 },
-  h2: { fontFamily: font.serif, fontSize: 24, lineHeight: 28, letterSpacing: -0.2 },
-  h3: { fontFamily: font.serif, fontSize: 20, lineHeight: 24 },
+  display: { fontFamily: font.sansBold, fontSize: 36, lineHeight: 40, letterSpacing: -0.5 },
+  title: { fontFamily: font.sansBold, fontSize: 30, lineHeight: 34, letterSpacing: -0.3 },
+  h2: { fontFamily: font.serif, fontSize: 22, lineHeight: 27, letterSpacing: -0.1 },
+  h3: { fontFamily: font.serif, fontSize: 18, lineHeight: 23 },
   body: { fontFamily: font.sans, fontSize: 16, lineHeight: 24 },
   small: { fontFamily: font.sans, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17 },
   label: { fontFamily: font.sansSemi, fontSize: 14, lineHeight: 20 },
-  quote: { fontFamily: font.serifItalic, fontSize: 18, lineHeight: 26 },
+  quote: { fontFamily: font.light, fontSize: 18, lineHeight: 26 },
 }
 
 const HEADINGS: Variant[] = ['display', 'title', 'h2', 'h3']

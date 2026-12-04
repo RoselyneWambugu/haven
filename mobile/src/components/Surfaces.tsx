@@ -2,6 +2,9 @@ import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native'
 import { colors, radius } from '@/theme'
 import { Icon, type IconName } from './Icon'
 import { Text } from './Text'
+import { Sketch } from './Sketch'
+import { sketchFor } from '@/lib/sketches'
+import { now } from '@/lib/clock'
 
 export function Card({ children, style, tone = 'milk', onPress, accessibilityLabel, testID }: { children: React.ReactNode; style?: ViewStyle; tone?: 'milk' | 'lichen' | 'sun' | 'fern' | 'cocoa' | 'clay' | 'plain'; onPress?: () => void; accessibilityLabel?: string; testID?: string }) {
   const bg = { milk: colors.milk, lichen: colors.lichen, sun: colors.sunSoft, fern: colors.fern, cocoa: colors.cocoa, clay: colors.claySoft, plain: colors.paper }[tone]
@@ -95,6 +98,7 @@ export function EmptyState({ icon, title, body, children }: { icon: IconName; ti
         {body}
       </Text>
       {children}
+      <Sketch text={sketchFor('empty', now())} deco="none" tilt={-3} size={20} color={colors.sage} align="center" />
     </View>
   )
 }

@@ -19,6 +19,8 @@ import { Field } from '@/components/Field'
 import { SearchFilter } from '@/components/SearchFilter'
 import { Icon } from '@/components/Icon'
 import { PollCard } from '@/components/PollCard'
+import { Doodle, Sketch } from '@/components/Sketch'
+import { sketchFor } from '@/lib/sketches'
 import { now } from '@/lib/clock'
 import { useDb } from '@/store/db'
 import { colors } from '@/theme'
@@ -158,6 +160,10 @@ export default function Forum() {
       )}
       </>
       ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 6, paddingTop: 6 }}>
+        <Doodle name="bird" size={42} color={colors.sage} opacity={0.9} />
+        <Sketch testID="community-sketch" text={sketchFor('community', now())} deco="underline" tilt={-3} size={24} align="right" />
+      </View>
     </Screen>
   )
 }

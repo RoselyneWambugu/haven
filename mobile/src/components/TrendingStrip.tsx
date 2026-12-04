@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { Icon } from './Icon'
+import { Photo } from './Photo'
 import { Sheet } from './Sheet'
 import { Card } from './Surfaces'
 import { Text } from './Text'
@@ -15,7 +16,8 @@ export function TrendingStrip({ posts }: { posts: ForumPost[] }) {
   const [why, setWhy] = useState(false)
   if (!posts.length) return null
   return (
-    <Card testID="trending" tone="lichen">
+    <Card testID="trending" tone="lichen" style={{ overflow: 'hidden' }}>
+      <Photo scene="hills-dawn" style={{ height: 78, marginHorizontal: -16, marginTop: -16, marginBottom: 12 }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Icon name="star" size={18} color={colors.mossDeep} />
         <Text variant="h3" style={{ flex: 1 }}>
@@ -35,7 +37,7 @@ export function TrendingStrip({ posts }: { posts: ForumPost[] }) {
             accessibilityRole="button"
             accessibilityLabel={`${i + 1}. ${p.title}. ${trendingReason(p)}`}
             onPress={() => go(`/forum/${p.id}`)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: 'rgba(24,88,68,0.18)' }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: 'rgba(31,43,38,0.14)' }}
           >
             <Text variant="h3" color={colors.mossDeep} style={{ width: 22 }}>
               {i + 1}

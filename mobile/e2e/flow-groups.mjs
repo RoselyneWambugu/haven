@@ -60,7 +60,7 @@ await step('your-group-chats-and-the-start-alert', async () => {
   const t = await tid('my-groups').innerText()
   if (!/Surviving grief/.test(t) || !/Led by/.test(t) || !/places taken/.test(t)) throw new Error('your group chats should show the details: ' + t)
   const sw = page.locator('[data-testid^="remind-start-"]').first()
-  const isOn = async () => (await sw.evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(24, 88, 68)'
+  const isOn = async () => (await sw.evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(31, 43, 38)'
   if (await isOn()) throw new Error('the start alert should be off until the member asks')
   await sw.click()
   await page.waitForTimeout(200)
