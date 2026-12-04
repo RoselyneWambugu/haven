@@ -5,6 +5,7 @@ import { api } from '@/api'
 import { Button } from '@/components/Button'
 import { Field } from '@/components/Field'
 import { GoogleButton } from '@/components/GoogleButton'
+import { PageHero } from '@/components/PageHero'
 import { Panel } from '@/components/Portal'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -49,6 +50,7 @@ export default function PortalSignIn() {
   return (
     <View testID="portal-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 48 }}>
       <View style={{ width: '100%', maxWidth: 460, gap: 18 }}>
+        <PageHero scene="hills-dawn" note="Welcome back" height={120} />
         <Text variant="display">Welcome back</Text>
         <Text variant="body" muted>
           Echo is for licensed therapists. Clients are anonymous: you see a pen name and avatar only.

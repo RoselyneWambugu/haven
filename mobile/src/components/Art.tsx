@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View, type ViewStyle } from 'react-native'
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
 import type { AvatarKind, PortraitTone } from '@/api/types'
@@ -122,27 +122,31 @@ export function Scene({ sun = [264, 120], sky = colors.lichen, pond = true }: { 
  */
 export function LogoMark({ size = 26 }: { size?: number; color?: string }) {
   const scene = lotusScene(ON_DARK, { rich: size >= 40, tile: true, radius: 230 })
+  // Each logo gets its own gradient names. Two logos sharing a name break each other on the web when the first one sits on a hidden screen.
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const gid = (id: string) => `${id}-${uid}`
+  const fix = (v?: string) => (v ? v.replace(/url\(#([^)]+)\)/g, (_m, id) => `url(#${gid(id)})`) : v)
   return (
     <Svg width={size} height={size} viewBox={LOTUS_VIEWBOX} fill="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Defs>
         {scene.gradients.map((g) =>
           g.kind === 'linear' ? (
-            <LinearGradient key={g.id} id={g.id} gradientUnits="userSpaceOnUse" x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2}>
-              {g.stops.map((s) => (
-                <Stop key={s.offset} offset={s.offset} stopColor={s.color} stopOpacity={s.opacity} />
+            <LinearGradient key={g.id} id={gid(g.id)} gradientUnits="userSpaceOnUse" x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2}>
+              {g.stops.map((st) => (
+                <Stop key={st.offset} offset={st.offset} stopColor={st.color} stopOpacity={st.opacity} />
               ))}
             </LinearGradient>
           ) : (
-            <RadialGradient key={g.id} id={g.id} gradientUnits="userSpaceOnUse" cx={g.cx} cy={g.cy} r={g.r}>
-              {g.stops.map((s) => (
-                <Stop key={s.offset} offset={s.offset} stopColor={s.color} stopOpacity={s.opacity} />
+            <RadialGradient key={g.id} id={gid(g.id)} gradientUnits="userSpaceOnUse" cx={g.cx} cy={g.cy} r={g.r}>
+              {g.stops.map((st) => (
+                <Stop key={st.offset} offset={st.offset} stopColor={st.color} stopOpacity={st.opacity} />
               ))}
             </RadialGradient>
           ),
         )}
       </Defs>
-      {scene.shapes.map((s, i) => (
-        <Path key={i} d={s.d} fill={s.fill} fillOpacity={s.fillOpacity} stroke={s.stroke} strokeWidth={s.strokeWidth} strokeOpacity={s.strokeOpacity} strokeLinejoin="round" strokeLinecap="round" />
+      {scene.shapes.map((sh, i) => (
+        <Path key={i} d={sh.d} fill={fix(sh.fill)} fillOpacity={sh.fillOpacity} stroke={fix(sh.stroke)} strokeWidth={sh.strokeWidth} strokeOpacity={sh.strokeOpacity} strokeLinejoin="round" strokeLinecap="round" />
       ))}
     </Svg>
   )

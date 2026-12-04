@@ -14,6 +14,7 @@ import { Chip } from '@/components/Controls'
 import { Field } from '@/components/Field'
 import { GoogleButton } from '@/components/GoogleButton'
 import { StaffMfa } from '@/components/StaffMfa'
+import { PageHero } from '@/components/PageHero'
 import { Panel } from '@/components/Portal'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -80,6 +81,7 @@ export default function StaffSignIn() {
     return (
       <View testID="admin-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 }}>
         <View style={{ width: '100%', maxWidth: 480, gap: 16 }}>
+          <PageHero scene="forest-dusk" height={96} />
           <Text variant="display">One more step</Text>
           <Text variant="body" muted>
             A password or phone code isn’t enough for the staff dashboard. It also needs the code from your authenticator app.
@@ -94,6 +96,7 @@ export default function StaffSignIn() {
     return (
       <View testID="admin-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 }}>
         <View style={{ width: '100%', maxWidth: 480, gap: 16 }}>
+          <PageHero scene="forest-dusk" height={96} />
           <Text variant="display">Set up Echo</Text>
           <Text variant="body" muted>
             There are no Admins yet. Enter your name and the one-time setup code to become the first Admin.
@@ -115,6 +118,7 @@ export default function StaffSignIn() {
     return (
       <View testID="admin-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 }}>
         <View style={{ width: '100%', maxWidth: 480, gap: 16 }}>
+          <PageHero scene="forest-dusk" height={96} />
           <Text variant="display">Staff sign-in</Text>
           <Text variant="body" muted>
             Internal use only. Everything you do here is logged.
@@ -149,6 +153,7 @@ export default function StaffSignIn() {
   return (
     <View testID="admin-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 }}>
       <View style={{ width: '100%', maxWidth: 480, gap: 16 }}>
+        <PageHero scene="forest-dusk" height={96} />
         <Text variant="display">Staff sign-in</Text>
         <Text variant="body" muted>
           Internal use only. Everything you do here is logged.

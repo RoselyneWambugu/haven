@@ -2,6 +2,10 @@ import { ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-nat
 import { colors } from '@/theme'
 import { Button } from './Button'
 import { Text } from './Text'
+import { Sketch } from './Sketch'
+import { useSegments } from 'expo-router'
+import { now } from '@/lib/clock'
+import { sketchFor } from '@/lib/sketches'
 
 /** True on a desktop-sized window. The portal lays out in two columns there and stacks on narrow ones. */
 export function useWide(): boolean {
@@ -10,8 +14,10 @@ export function useWide(): boolean {
 
 /** A page in the portal: a title, a short line under it, and content with comfortable margins. */
 export function PortalPage({ title, sub, actions, children, testID, gap = 18 }: { title: string; sub?: string; actions?: React.ReactNode; children: React.ReactNode; testID?: string; gap?: number }) {
+  const staff = (useSegments()[0] as string | undefined) === 'staff'
+  const wide = useWide()
   return (
-    <ScrollView testID={testID} contentContainerStyle={{ padding: 24, paddingBottom: 56, gap }} style={{ flex: 1, backgroundColor: colors.paper }}>
+    <ScrollView testID={testID} contentContainerStyle={{ padding: 24, paddingBottom: 56, gap }} style={{ flex: 1, backgroundColor: 'transparent' }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <View style={{ gap: 4, flexShrink: 1 }}>
           <Text variant="title">{title}</Text>
@@ -21,7 +27,7 @@ export function PortalPage({ title, sub, actions, children, testID, gap = 18 }: 
             </Text>
           ) : null}
         </View>
-        {actions}
+        {actions ?? (wide ? <Sketch testID="page-note" text={sketchFor(staff ? 'staff' : 'portal', now())} deco="smile" tilt={-3} size={26} align="right" /> : null)}
       </View>
       {children}
     </ScrollView>
@@ -32,7 +38,7 @@ export function PortalPage({ title, sub, actions, children, testID, gap = 18 }: 
 export function Panel({ title, children, style, tone = 'milk', testID }: { title?: string; children: React.ReactNode; style?: ViewStyle; tone?: 'milk' | 'lichen' | 'sun'; testID?: string }) {
   const bg = { milk: colors.milk, lichen: colors.lichen, sun: colors.sunSoft }[tone]
   return (
-    <View testID={testID} style={[{ backgroundColor: bg, borderRadius: 20, padding: 18, gap: 12, borderWidth: tone === 'milk' ? 1 : 0, borderColor: colors.line }, style]}>
+    <View testID={testID} style={[{ backgroundColor: bg, borderRadius: 26, padding: 20, gap: 12, borderWidth: tone === 'milk' ? 1 : 0, borderColor: colors.line }, style]}>
       {title ? <Text variant="h3">{title}</Text> : null}
       {children}
     </View>
@@ -42,7 +48,7 @@ export function Panel({ title, children, style, tone = 'milk', testID }: { title
 /** A big number with a small label. Nothing here ranks therapists against each other (THR-15). */
 export function Stat({ value, label, tone }: { value: string; label: string; tone?: 'sun' }) {
   return (
-    <View style={{ flex: 1, minWidth: 140, backgroundColor: tone === 'sun' ? colors.sunSoft : colors.milk, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 16, gap: 2 }} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View style={{ flex: 1, minWidth: 140, backgroundColor: tone === 'sun' ? colors.sunSoft : colors.milk, borderRadius: 24, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 2 }} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text variant="title">{value}</Text>
       <Text variant="small" muted>
         {label}

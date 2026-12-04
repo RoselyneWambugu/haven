@@ -3,6 +3,7 @@ import { go } from '@/lib/nav'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors } from '@/theme'
 import { LogoMark } from './Art'
+import { EdgeBlooms } from './Botanicals'
 import { useWide } from './Portal'
 import { Text } from './Text'
 
@@ -62,7 +63,7 @@ export function DashboardFrame({
   if (showNav && wide) {
     return (
       <View testID="sidebar-frame" style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.paper, paddingTop: insets.top }}>
-        <View testID="sidebar" accessibilityRole="tablist" style={{ width: 236, backgroundColor: bar, paddingVertical: 20, paddingHorizontal: 12, gap: 4, borderRightWidth: dark ? 0 : 1, borderRightColor: colors.line }}>
+        <View testID="sidebar" accessibilityRole="tablist" style={{ width: 236, backgroundColor: bar, paddingVertical: 20, paddingHorizontal: 12, gap: 4, borderRightWidth: dark ? 0 : 1, borderRightColor: colors.line}}>
           <View style={{ paddingHorizontal: 10, paddingBottom: 18 }}>{logo}</View>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 2 }} showsVerticalScrollIndicator={false}>
             {items.map((n) => {
@@ -75,9 +76,9 @@ export function DashboardFrame({
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={n.accessibilityLabel ?? n.label}
                   onPress={n.onPress}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: on ? (dark ? 'rgba(242,235,221,0.14)' : colors.lichen) : 'transparent' }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: on ? (dark ? 'rgba(246,245,240,0.16)' : colors.moss) : 'transparent' }}
                 >
-                  <Text variant="label" color={on ? (dark ? colors.white : colors.mossDeep) : muted} style={{ flex: 1 }}>
+                  <Text variant="label" color={on ? colors.white : muted} style={{ flex: 1 }}>
                     {n.label}
                   </Text>
                   {n.dot ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.sun }} /> : null}
@@ -87,7 +88,10 @@ export function DashboardFrame({
           </ScrollView>
           {user ? <View style={{ paddingHorizontal: 10, paddingTop: 14, gap: 8, borderTopWidth: 1, borderTopColor: dark ? 'rgba(242,235,221,0.2)' : colors.line }}>{user}</View> : null}
         </View>
-        <View style={{ flex: 1 }}>{children}</View>
+        <View style={{ flex: 1, overflow: 'hidden' }}>
+          <EdgeBlooms top />
+          {children}
+        </View>
       </View>
     )
   }
@@ -118,7 +122,10 @@ export function DashboardFrame({
           </ScrollView>
         </View>
       ) : null}
-      <View style={{ flex: 1 }}>{children}</View>
+      <View style={{ flex: 1, overflow: 'hidden' }}>
+        <EdgeBlooms top />
+        {children}
+      </View>
     </View>
   )
 }
