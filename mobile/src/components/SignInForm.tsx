@@ -36,10 +36,10 @@ export function SignInForm({ purpose, onNext, onFail }: {
   }
 
   return (
-    <View testID={`${purpose}-sign-in-form`} style={{ gap: 14 }}>
+    <View testID={`${purpose}-sign-in-form`} style={{ gap: 10 }}>
       <Field testID={`${purpose}-email`} label="Email" placeholder="you@example.com" value={email} onChangeText={(v) => { setEmail(v); setError(null) }} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Field testID={`${purpose}-password`} label="Password" value={password} onChangeText={(v) => { setPassword(v); setError(null) }} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" error={error} />
-      <Pressable testID={`${purpose}-forgot`} accessibilityRole="link" accessibilityLabel="Forgot password?" onPress={() => go(`/forgot-password?for=${purpose}`)} style={{ minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' }}>
+      <Pressable testID={`${purpose}-forgot`} accessibilityRole="link" accessibilityLabel="Forgot password?" onPress={() => go(`/forgot-password?for=${purpose}`)} style={{ minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' }}>
         <Text variant="small" color={colors.mossDeep} style={{ textDecorationLine: 'underline' }}>
           Forgot password?
         </Text>

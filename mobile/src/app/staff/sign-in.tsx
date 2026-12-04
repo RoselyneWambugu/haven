@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { go } from '@/lib/nav'
-import { MEMBERS_ON_WEB } from '@/lib/webMembers'
 import { api } from '@/api'
 import { REMOTE, supabase } from '@/backend/client'
 import { claimFirstAdmin } from '@/backend/remoteAdmin'
@@ -18,6 +17,7 @@ import { Panel } from '@/components/Portal'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { ROLE_LABEL } from '@/lib/admin'
+import { colors } from '@/theme'
 
 /** Staff sign in with a second factor. For the demo, pick a staff member and use the code shown. */
 export default function StaffSignIn() {
@@ -33,6 +33,7 @@ export default function StaffSignIn() {
   const [setupName, setSetupName] = useState('')
   const [setupCode, setSetupCode] = useState('')
   const roster = useDb((s) => s.admin?.staff) ?? STAFF.map((s, i) => ({ id: `st${i}`, ...s, active: true, lastSignInAt: null }))
+  const tall = useWindowDimensions().height >= 820
   const role = roster.find((s) => s.name === name)?.role ?? 'moderator'
 
   function submit() {
@@ -92,30 +93,34 @@ export default function StaffSignIn() {
 
   if (REMOTE) {
     return (
-      <View testID="admin-sign-in" style={{ flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 }}>
-        <View style={{ width: '100%', maxWidth: 480, gap: 16 }}>
-          <PageHero scene="forest-dusk" height={96} />
-          <Text variant="display">Staff sign-in</Text>
-          <Text variant="body" muted>
-            Internal use only. Everything you do here is logged.
-          </Text>
-          <Panel title="Sign in">
+      <ScrollView testID="admin-sign-in" style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 20 }} showsVerticalScrollIndicator={false}>
+        <View style={{ width: '100%', maxWidth: 440, gap: 14 }}>
+          {tall ? <PageHero scene="forest-dusk" height={84} /> : null}
+          <View style={{ gap: 4 }}>
+            <Text variant="title">Staff sign-in</Text>
+            <Text variant="small" muted>
+              Internal use only. Everything you do here is logged.
+            </Text>
+          </View>
+          <Panel>
             <SignInForm
               purpose="admin"
               onFail={(code) => { if (code === 'mfa') { setError(null); setMfa(true); return true } if (code === 'setup') { setError(null); setSetup(true); return true } }}
               onNext={() => router.replace('/staff/overview' as never)}
             />
           </Panel>
-          <Panel title="First time here?">
-            <Text variant="small">Use the email address an Admin has linked to your staff account.</Text>
-            <Button testID="admin-email-signup" variant="quiet" label="Create your sign-in" onPress={() => go('/signup-email?for=admin')} />
-          </Panel>
-          <Banner tone="green" icon="lock">
-            Only an email an Admin has linked to a staff account can open the dashboard.
-          </Banner>
-          <Button variant="ghost" label={MEMBERS_ON_WEB ? 'Back to the member app' : 'Back to the home page'} onPress={() => router.replace((MEMBERS_ON_WEB ? '/welcome' : '/landing') as never)} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: 6 }}>
+            <Text variant="small" muted>
+              First time here?
+            </Text>
+            <Pressable testID="admin-email-signup" accessibilityRole="button" onPress={() => go('/signup-email?for=admin')} style={{ minHeight: 40, justifyContent: 'center' }}>
+              <Text variant="small" bold color={colors.mossDeep} style={{ textDecorationLine: 'underline' }}>
+                Create your sign-in
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
+      </ScrollView>
     )
   }
 
