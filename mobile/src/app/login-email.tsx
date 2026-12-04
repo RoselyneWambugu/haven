@@ -76,9 +76,11 @@ function RealEmailLogin() {
           Forgot password?
         </Text>
       </Pressable>
-      <Banner tone="green" icon="shield">
-        Your email is private. Other people only ever see your pen name and avatar.
-      </Banner>
+      {purpose === 'login' ? (
+        <Banner tone="green" icon="shield">
+          Your email is private. Other people only ever see your pen name and avatar.
+        </Banner>
+      ) : null}
       <View style={{ flex: 1 }} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, alignItems: 'center' }}>
         <Text variant="small" muted>

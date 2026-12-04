@@ -67,12 +67,16 @@ export default function SignupEmail() {
       <Field testID="signup-email-password" label="Password" hint="At least 8 characters, with a letter and a number." value={password} onChangeText={(v) => { setPassword(v); setErrors({}) }} secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" error={errors.password} />
       <Field testID="signup-email-again" label="Password again" value={again} onChangeText={(v) => { setAgain(v); setErrors({}) }} secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" error={errors.again} />
       {errors.form ? <Banner tone="clay">{errors.form}</Banner> : null}
-      <Banner tone="green" icon="lock">
-        This stays private. Others only ever see your pen name and avatar.
-      </Banner>
-      <Text variant="caption" muted>
-        Already have an Echo account with your phone? Log in with your phone, then add an email and password under Settings, Sign-in methods, so you keep one account.
-      </Text>
+      {staffOrTherapist ? null : (
+        <>
+          <Banner tone="green" icon="lock">
+            This stays private. Others only ever see your pen name and avatar.
+          </Banner>
+          <Text variant="caption" muted>
+            Already have an Echo account with your phone? Log in with your phone, then add an email and password under Settings, Sign-in methods, so you keep one account.
+          </Text>
+        </>
+      )}
       <View style={{ flex: 1 }} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, alignItems: 'center' }}>
         <Text variant="small" muted>

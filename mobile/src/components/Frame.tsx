@@ -1,9 +1,10 @@
 import { Platform, Pressable, ScrollView, View } from 'react-native'
-import { go } from '@/lib/nav'
+import { replace } from '@/lib/nav'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors } from '@/theme'
 import { LogoMark } from './Art'
 import { EdgeBlooms } from './Botanicals'
+import { Icon } from './Icon'
 import { useWide } from './Portal'
 import { Text } from './Text'
 
@@ -45,7 +46,7 @@ export function DashboardFrame({
 
   const home = homeHref ?? (Platform.OS === 'web' ? '/landing' : '/welcome')
   const logo = (
-    <Pressable testID="frame-home" accessibilityRole="link" accessibilityLabel={`${brand}, back to the home page`} onPress={() => go(home)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
+    <Pressable testID="frame-home" accessibilityRole="link" accessibilityLabel={`${brand}, back to the home page`} onPress={() => replace(home)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
       <LogoMark size={40} />
       <View>
         <Text variant="h3" color={fg}>
@@ -102,6 +103,14 @@ export function DashboardFrame({
         {logo}
         <View style={{ flex: 1 }} />
         {user}
+        {!showNav && !user ? (
+          <Pressable testID="frame-back-home" accessibilityRole="link" accessibilityLabel="Back to the home page" onPress={() => replace(home)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: dark ? colors.sage : colors.line, backgroundColor: dark ? 'transparent' : colors.milk }}>
+            <Icon name="back" size={16} color={fg} />
+            <Text variant="label" color={fg}>
+              Back to home
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
       {showNav ? (
         <View style={{ borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.paper }}>

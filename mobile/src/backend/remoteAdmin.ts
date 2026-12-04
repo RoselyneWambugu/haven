@@ -316,9 +316,9 @@ export const remoteTeam = {
 export const remoteAdmin = {
   ...mockAdmin,
 
-  /** The real sign-in is by phone and code; there is no demo sign-in on the real backend. */
+  /** The real sign-in is by Google or an email and password; there is no demo sign-in on the real backend. */
   signIn(): Res {
-    return { ok: false, error: 'Sign in with your phone number.' }
+    return { ok: false, error: 'Sign in with Google, or with your email and password.' }
   },
   signOut(): void {
     stopAdminPolling()

@@ -5,8 +5,7 @@ import { go } from '@/lib/nav'
 import { MEMBERS_ON_WEB } from '@/lib/webMembers'
 import { api } from '@/api'
 import { REMOTE, supabase } from '@/backend/client'
-import { adminRequestOtp, adminVerifyOtp, claimFirstAdmin } from '@/backend/remoteAdmin'
-import { normaliseKenyanPhone } from '@/lib/identity'
+import { claimFirstAdmin } from '@/backend/remoteAdmin'
 import { DEMO_MFA, STAFF } from '@/api/admin'
 import { useDb } from '@/store/db'
 import { Button } from '@/components/Button'
@@ -25,8 +24,6 @@ export default function StaffSignIn() {
   const [name, setName] = useState('T. Njeri')
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [phone, setPhone] = useState('')
-  const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   // Coming back from an email or Google sign-in with no Admin yet opens the setup form straight away.
   const { setup: setupParam } = useLocalSearchParams<{ setup?: string }>()
@@ -44,34 +41,13 @@ export default function StaffSignIn() {
     router.replace('/staff/overview' as never)
   }
 
-  async function send() {
-    const n = normaliseKenyanPhone(phone)
-    if (!n) return setError('Enter a Kenyan mobile number, like 0712 345 678.')
-    setBusy(true)
-    const r = await adminRequestOtp(n)
-    setBusy(false)
-    if (!r.ok) return setError(r.error)
-    setError(null)
-    setSent(true)
-  }
-
-  async function verify() {
-    setBusy(true)
-    const r = await adminVerifyOtp(code)
-    setBusy(false)
-    if (!r.ok && r.code === 'setup') { setError(null); return setSetup(true) }
-    if (!r.ok && r.code === 'mfa') { setError(null); return setMfa(true) }
-    if (!r.ok) return setError(r.error)
-    router.replace('/staff/overview' as never)
-  }
-
   async function claim() {
     setBusy(true)
     const r = await claimFirstAdmin(setupName, setupCode)
     setBusy(false)
     if (!r.ok) {
       if (r.code === 'mfa') { setError(null); setSetup(false); return setMfa(true) }
-      if (r.code === 'closed' || r.code === 'locked') { setSetup(false); setSent(false); setCode('') }
+      if (r.code === 'closed' || r.code === 'locked') { setSetup(false); setCode('') }
       return setError(r.error)
     }
     router.replace('/staff/overview' as never)
@@ -84,9 +60,9 @@ export default function StaffSignIn() {
           <PageHero scene="forest-dusk" height={96} />
           <Text variant="display">One more step</Text>
           <Text variant="body" muted>
-            A password or phone code isn’t enough for the staff dashboard. It also needs the code from your authenticator app.
+            A password isn’t enough for the staff dashboard. It also needs the code from your authenticator app.
           </Text>
-          <StaffMfa onDone={() => router.replace('/staff/overview' as never)} onCancel={() => { setMfa(false); setSent(false); setCode(''); void supabase().auth.signOut() }} />
+          <StaffMfa onDone={() => router.replace('/staff/overview' as never)} onCancel={() => { setMfa(false); setCode(''); void supabase().auth.signOut() }} />
         </View>
       </View>
     )
@@ -123,26 +99,16 @@ export default function StaffSignIn() {
           <Text variant="body" muted>
             Internal use only. Everything you do here is logged.
           </Text>
-          <Panel title="Sign in with your phone">
-            {sent ? (
-              <>
-                <Field testID="admin-code" label="Code" value={code} onChangeText={(v) => { setCode(v.replace(/\D/g, '').slice(0, 6)); setError(null) }} keyboardType="number-pad" maxLength={6} error={error} />
-                <Button testID="admin-verify" label="Sign in" disabled={busy || code.length < 6} onPress={verify} />
-                <Button variant="ghost" label="Use a different number" onPress={() => { setSent(false); setCode(''); setError(null) }} />
-              </>
-            ) : (
-              <>
-                <Field testID="admin-phone" label="Phone number" prefix="+254" placeholder="712 345 678" value={phone} onChangeText={(v) => { setPhone(v); setError(null) }} keyboardType="phone-pad" error={error} />
-                <Button testID="admin-send-code" label="Send code" disabled={busy} onPress={send} />
-              </>
-            )}
-          </Panel>
-          <Panel title="Or sign in with your email">
+          <Panel title="Sign in">
             <GoogleButton testID="admin-google" purpose="admin" label="Sign in with Google" onFail={(code) => { if (code === 'mfa') { setError(null); setMfa(true); return true } if (code === 'setup') { setError(null); setSetup(true); return true } }} onNext={() => router.replace('/staff/overview' as never)} />
             <Button testID="admin-email-signin" variant="quiet" label="Sign in with email and password" onPress={() => go('/login-email?for=admin')} />
           </Panel>
+          <Panel title="First time here?">
+            <Text variant="small">Use the email address an Admin has linked to your staff account.</Text>
+            <Button testID="admin-email-signup" variant="quiet" label="Create your sign-in" onPress={() => go('/signup-email?for=admin')} />
+          </Panel>
           <Banner tone="green" icon="lock">
-            Only a number or an email an Admin has linked to a staff account can open the dashboard.
+            Only an email an Admin has linked to a staff account can open the dashboard.
           </Banner>
           <Button variant="ghost" label={MEMBERS_ON_WEB ? 'Back to the member app' : 'Back to the home page'} onPress={() => router.replace((MEMBERS_ON_WEB ? '/welcome' : '/landing') as never)} />
         </View>

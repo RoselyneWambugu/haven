@@ -9,9 +9,10 @@ import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { applicantResend, applicantSignIn, applicantSignUp, openPortalAfterApproval, parseExpiry, pendingApplicant, refreshApplication, submitApplication } from '@/backend/remoteApplication'
 import { supabase } from '@/backend/client'
+import { GoogleButton } from '@/components/GoogleButton'
 import { ApplyProgress } from '@/components/ApplyProgress'
 import { DocumentUpload } from '@/components/DocumentUpload'
-import { useDb } from '@/store/db'
+import { update, useDb } from '@/store/db'
 
 /** Applying to join Echo as a therapist, on the real backend: sign in with a phone, send the details, and follow the decision. */
 export function RemoteApply() {
@@ -107,6 +108,10 @@ export function RemoteApply() {
                   : 'Echo is for licensed therapists. Start by making a sign-in with your email. It is the email you will use to sign in to the portal.'}
               </Text>
               <Panel>
+                <GoogleButton testID="apply-google" purpose="register" label={mode === 'signup' ? 'Sign up with Google' : 'Log in with Google'} before={() => update({ signupFor: 'therapist' })} onNext={(next) => router.replace((next === 'portal' ? '/portal/today' : '/portal/apply') as never)} />
+                <Text variant="small" muted>
+                  Or use an email and password.
+                </Text>
                 <Field testID="apply-email" label="Email" placeholder="you@example.com" value={email} onChangeText={(v) => { setEmail(v); setError(null) }} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
                 <Field testID="apply-password" label="Password" hint={mode === 'signup' ? 'At least 8 characters, with a letter and a number.' : undefined} value={password} onChangeText={(v) => { setPassword(v); setError(null) }} secureTextEntry autoCapitalize="none" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
                 {mode === 'signup' ? <Field testID="apply-password-again" label="Password again" value={again} onChangeText={(v) => { setAgain(v); setError(null) }} secureTextEntry autoCapitalize="none" autoComplete="new-password" error={error} /> : null}
