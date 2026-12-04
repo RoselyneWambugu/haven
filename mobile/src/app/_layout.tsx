@@ -94,10 +94,12 @@ function useAppLock() {
 function Shell({ children }: { children: React.ReactNode }) {
   const first = useSegments()[0] as string | undefined
   const wide = first === 'portal' || first === 'staff' || first === 'landing'
-  const maxWidth = first === 'landing' ? LANDING_WIDTH : PORTAL_WIDTH
+  // The staff dashboard fills the window; the portal and the landing page keep a comfortable maximum width.
+  const full = first === 'staff'
+  const maxWidth = full ? '100%' : first === 'landing' ? LANDING_WIDTH : PORTAL_WIDTH
   return (
     <View style={styles.backdrop}>
-      <View style={[styles.column, wide ? { maxWidth } : null, Platform.OS === 'web' ? styles.columnWeb : null]}>{children}</View>
+      <View style={[styles.column, wide ? { maxWidth } : null, Platform.OS === 'web' && !full ? styles.columnWeb : null]}>{children}</View>
     </View>
   )
 }

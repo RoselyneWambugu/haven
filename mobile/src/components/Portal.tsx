@@ -17,7 +17,12 @@ export function PortalPage({ title, sub, actions, children, testID, gap = 18 }: 
   const staff = (useSegments()[0] as string | undefined) === 'staff'
   const wide = useWide()
   return (
-    <ScrollView testID={testID} contentContainerStyle={{ padding: 24, paddingBottom: 56, gap }} style={{ flex: 1, backgroundColor: 'transparent' }}>
+    <ScrollView
+      testID={testID}
+      // The staff dashboard fills the window; on a very wide screen the content stops at a readable width and stays centred.
+      contentContainerStyle={{ padding: wide ? 28 : 16, paddingBottom: 56, gap, ...(staff ? { width: '100%', maxWidth: 1680, alignSelf: 'center' as const } : null) }}
+      style={{ flex: 1, backgroundColor: 'transparent' }}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <View style={{ gap: 4, flexShrink: 1 }}>
           <Text variant="title">{title}</Text>

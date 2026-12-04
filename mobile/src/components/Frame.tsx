@@ -77,7 +77,7 @@ export function DashboardFrame({
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={n.accessibilityLabel ?? n.label}
                   onPress={n.onPress}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: on ? (dark ? 'rgba(246,245,240,0.16)' : colors.moss) : 'transparent' }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: items.length > 12 ? 38 : 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: on ? (dark ? 'rgba(246,245,240,0.16)' : colors.moss) : 'transparent' }}
                 >
                   <Text variant="label" color={on ? colors.white : muted} style={{ flex: 1 }}>
                     {n.label}
