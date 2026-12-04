@@ -11,6 +11,7 @@ import { goBack, replace } from '@/lib/nav'
 import { maskContact } from '@/lib/identity'
 import { useDb } from '@/store/db'
 import { colors, font } from '@/theme'
+import { Sketch } from '@/components/Sketch'
 
 const LEN = CONFIG.otpLength
 
@@ -68,6 +69,7 @@ export default function Otp() {
       <Text variant="caption" muted>
         {purpose === 'register' ? 'Step 2 of 5' : purpose === 'reauth' ? 'Check it’s you' : 'Log in'}
       </Text>
+      <Sketch text="Almost there" deco="smile" tilt={-3} size={24} />
       <Text variant="title">{purpose === 'register' ? 'Confirm your email' : `Enter the ${LEN}-digit code`}</Text>
       <Text variant="body" muted>
         {byEmail ? `We sent an email with a ${LEN}-digit code to ${where}.` : `We sent a text message to ${where || 'your phone'}.`}

@@ -24,6 +24,8 @@ import { colors } from '@/theme'
 import { isGossip, topicLabel } from '@/lib/gossip'
 import { isPoll } from '@/lib/polls'
 import { PollCard, PostPoll } from '@/components/PollCard'
+import { PageHero } from '@/components/PageHero'
+import { sceneForTopic } from '@/lib/photos'
 
 const REASONS: { value: ReportReason; label: string }[] = [
   { value: 'harassment', label: 'Harassment or bullying' },
@@ -121,6 +123,7 @@ export default function PostDetail() {
           {relative(post.createdAt, now())} · {topicLabel(post)}
         </Text>
       </View>
+      <PageHero scene={sceneForTopic(topicLabel(post))} height={96} />
       {isPoll(post) && post.poll ? <PollCard post={post} open={false} /> : <Text variant="title">{post.title}</Text>}
       {isPoll(post) ? null : <Text variant="body">{post.body}</Text>}
       {isPoll(post) ? null : <PostPoll post={post} />}

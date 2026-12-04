@@ -14,6 +14,7 @@ import { dayLong } from '@/lib/time'
 import { useDb } from '@/store/db'
 import { useMoney } from '@/store/useMoney'
 import { colors } from '@/theme'
+import { PageHero } from '@/components/PageHero'
 
 /** Choose a plan. Each is a card to tap: the chosen one turns dark green, like the card on My plan. Urgent help and the help centre are free, and the screen says so. */
 export default function Plans() {
@@ -45,6 +46,7 @@ export default function Plans() {
         />
       }
     >
+      <PageHero scene="hills-dawn" note="A gentle start" height={104} />
       <Text variant="title">Choose a plan</Text>
       <Text variant="body" muted>
         One plan opens the whole of Echo: peer chat, the Community, support spaces, group chats and booking a therapist. Therapist sessions are paid for one at a time.

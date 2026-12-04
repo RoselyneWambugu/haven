@@ -10,6 +10,7 @@ import { Text } from '@/components/Text'
 import { replace } from '@/lib/nav'
 import { MEMBERS_ON_WEB } from '@/lib/webMembers'
 import { colors } from '@/theme'
+import { Sketch } from '@/components/Sketch'
 
 /**
  * Forgot password: asks for the email and sends a reset link. The answer is the same whether or not the email has an account,
@@ -34,6 +35,7 @@ export default function ForgotPassword() {
 
   return (
     <Screen testID="forgot-password" keyboard header={<TopBar back />} footer={sent ? undefined : <Button testID="forgot-send" label={busy ? 'Sending…' : 'Email me a link'} disabled={busy} onPress={send} />}>
+      <Sketch text="It happens to everyone" deco="smile" tilt={-3} size={24} />
       <Text variant="title">Forgot your password?</Text>
       {sent ? (
         <>

@@ -10,6 +10,7 @@ import { visibleArticles } from '@/lib/content'
 import { go } from '@/lib/nav'
 import { useDb } from '@/store/db'
 import { colors } from '@/theme'
+import { PageHero } from '@/components/PageHero'
 
 export default function Help() {
   const [q, setQ] = useState('')
@@ -23,6 +24,7 @@ export default function Help() {
   const searching = q.trim().length > 0
   return (
     <Screen testID="help" header={<TopBar back title="Help" />}>
+      <PageHero scene="room-warm" note="We are here" height={104} />
       <Text variant="title">Help</Text>
       <Field testID="help-search" label="Search help" hideLabel placeholder="Search for an answer" value={q} onChangeText={setQ} />
       {searching ? (

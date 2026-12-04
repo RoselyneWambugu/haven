@@ -14,6 +14,7 @@ import { planState } from '@/lib/plan'
 import { useDb } from '@/store/db'
 import { useNow } from '@/store/useNow'
 import { colors } from '@/theme'
+import { PageHero } from '@/components/PageHero'
 
 /**
  * Matching (PRD MAT-1 to MAT-8). Starts a search on arrival if one isn't running,
@@ -68,6 +69,7 @@ export default function Match() {
           </>
         }
       >
+        <PageHero scene="sea-day" note="A kind hello" height={96} />
         <View style={{ alignItems: 'center', gap: 10, paddingTop: 8 }}>
           <Dice rolling={false} size={52} />
           <Text variant="small" muted>

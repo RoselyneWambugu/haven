@@ -15,6 +15,7 @@ import { getDb, useDb } from '@/store/db'
 import { go, replace } from '@/lib/nav'
 import { registrationRoute } from '@/lib/registration'
 import { colors } from '@/theme'
+import { Sketch } from '@/components/Sketch'
 
 /**
  * Step 1 of 5: your details. Everyone signs up with an email address (or Google, which is an email too). Step 2 confirms the email,
@@ -76,6 +77,7 @@ export default function Register() {
       <Text variant="caption" muted>
         Step 1 of 5
       </Text>
+      <Sketch text="Nice to meet you" deco="smile" tilt={-3} size={24} />
       <Text variant="title">Your details</Text>
       <Banner tone="green" icon="lock">
         This stays private. Others only ever see your pen name and avatar.

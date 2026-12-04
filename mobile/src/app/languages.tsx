@@ -12,6 +12,7 @@ import { now } from '@/lib/clock'
 import { go } from '@/lib/nav'
 import { getDb, useDb } from '@/store/db'
 import { colors } from '@/theme'
+import { Sketch } from '@/components/Sketch'
 
 /** Languages decide matching, so they are required. Topics are optional and never used to match people (D17). */
 export default function Languages() {
@@ -34,6 +35,7 @@ export default function Languages() {
       <Text variant="caption" muted>
         Step 4 of 5
       </Text>
+      <Sketch text="Speak your way" deco="smile" tilt={-3} size={24} />
       <Text variant="title">Languages and interests</Text>
       <Text variant="small" muted>
         Languages you speak. We match you with people who share at least one.

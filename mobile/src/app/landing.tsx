@@ -2,14 +2,22 @@ import { useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
 import { AppDownload } from '@/components/AppDownload'
 import { Avatar, Face, LogoMark, type Mood } from '@/components/Art'
-import { Bloom, Ornament } from '@/components/Bloom'
+import { Botanical } from '@/components/Botanicals'
+import { Photo } from '@/components/Photo'
+import { Sketch } from '@/components/Sketch'
+import type { Scene } from '@/lib/photos'
 import { Button } from '@/components/Button'
 import { Icon, type IconName } from '@/components/Icon'
 import { useWide } from '@/components/Portal'
 import { Text } from '@/components/Text'
 import { go } from '@/lib/nav'
 import { MEMBERS_ON_WEB } from '@/lib/webMembers'
-import { colors, radius } from '@/theme'
+import { colors, font, radius } from '@/theme'
+
+/** Ornament is gone with the old look: a short hand-drawn line stands in for it. */
+const Ornament = ({ width = 100, align }: { width?: number; align?: 'center' }) => (
+  <View style={{ width, height: 3, borderRadius: 2, backgroundColor: colors.sage, alignSelf: align === 'center' ? 'center' : 'flex-start' }} />
+)
 
 const PROMISES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'eye', title: 'Anonymous by default', body: 'A pen name and an avatar. That is all anyone sees.' },
@@ -18,11 +26,11 @@ const PROMISES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'shield', title: 'Block and report', body: 'Anyone, at any time, in one tap.' },
 ]
 
-const SERVICES: { icon: IconName; title: string; body: string; band: string; ink: string }[] = [
-  { icon: 'chats', title: 'Peer chat', body: 'Matched by age range and language with someone who understands.', band: colors.moss, ink: colors.paper },
-  { icon: 'heart', title: 'Therapists', body: 'Verified therapists by chat, voice or video, at a time that suits you.', band: colors.fern, ink: colors.paper },
-  { icon: 'forum', title: 'Community', body: 'Share and read posts under a pen name, in spaces for one issue each.', band: colors.sage, ink: colors.fern },
-  { icon: 'help', title: 'Help centre', body: 'Plain answers to the questions people ask most.', band: colors.sunSoft, ink: colors.sunInk },
+const SERVICES: { icon: IconName; title: string; body: string; band: string; ink: string; scene: Scene }[] = [
+  { icon: 'chats', scene: 'room-warm', title: 'Peer chat', body: 'Matched by age range and language with someone who understands.', band: colors.moss, ink: colors.paper },
+  { icon: 'heart', scene: 'forest-mist', title: 'Therapists', body: 'Verified therapists by chat, voice or video, at a time that suits you.', band: colors.fern, ink: colors.paper },
+  { icon: 'forum', scene: 'hills-dawn', title: 'Community', body: 'Share and read posts under a pen name, in spaces for one issue each.', band: colors.sage, ink: colors.fern },
+  { icon: 'help', scene: 'leaf', title: 'Help centre', body: 'Plain answers to the questions people ask most.', band: colors.sunSoft, ink: colors.sunInk },
 ]
 
 const STEPS: { title: string; body: string }[] = [
@@ -95,7 +103,7 @@ export default function Landing() {
           <Text variant="display" style={headline}>
             A space to speak.
           </Text>
-          <Text variant="display" italic color={colors.moss} style={headline}>
+          <Text variant="display" color={colors.sage} style={{ ...headline, fontFamily: font.hand, letterSpacing: 0, fontSize: wide ? 84 : 56, lineHeight: wide ? 80 : 52 }}>
             Someone to listen.
           </Text>
           <Ornament width={wide ? 150 : 110} />
@@ -123,9 +131,13 @@ export default function Landing() {
           <AppDownload variant={MEMBERS_ON_WEB ? 'ghost' : 'primary'} />
         </View>
         <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%', height: wide ? 500 : 330 }}>
-          <View style={{ flex: 1, borderTopLeftRadius: 260, borderTopRightRadius: 260, borderBottomLeftRadius: 48, borderBottomRightRadius: 48, overflow: 'hidden', backgroundColor: colors.fern }}>
-            <Bloom />
+          <View style={{ flex: 1, borderRadius: 40, overflow: 'hidden' }}>
+            <Photo scene="forest-mist" style={{ flex: 1 }} />
+            <View style={{ position: 'absolute', top: 22, left: 24 }}>
+              <Sketch text="Small steps, big healing" deco="arrow" tilt={-4} size={wide ? 32 : 24} color={colors.milk} />
+            </View>
           </View>
+          <Botanical name="lotus-corner" size={wide ? 260 : 180} opacity={0.95} style={{ right: wide ? -50 : -20, bottom: wide ? -70 : -48 }} />
           <View style={{ position: 'absolute', left: wide ? -24 : 6, bottom: 28, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, paddingRight: 18, borderRadius: radius.md, backgroundColor: colors.milk, borderWidth: 1, borderColor: colors.sun }}>
             <Avatar kind="moon" size={42} />
             <View>
@@ -220,10 +232,13 @@ export default function Landing() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, alignSelf: 'stretch' }}>
           {SERVICES.map((s) => (
             <View key={s.title} style={{ flexGrow: 1, flexBasis: wide ? 220 : 240, borderRadius: radius.md, backgroundColor: colors.milk, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' }}>
-              <View style={{ height: 96, backgroundColor: s.band, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={s.icon} size={44} color={s.ink} stroke={1.4} />
+              <View style={{ height: 110 }}>
+                <Photo scene={s.scene} style={{ flex: 1 }} />
+                <View style={{ position: 'absolute', left: 14, bottom: -18, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.moss, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.milk }}>
+                  <Icon name={s.icon} size={18} color={colors.paper} />
+                </View>
               </View>
-              <View style={{ gap: 6, padding: 18 }}>
+              <View style={{ gap: 6, padding: 18, paddingTop: 26 }}>
                 <Text variant="h3">{s.title}</Text>
                 <Text variant="small" muted>
                   {s.body}

@@ -1,6 +1,8 @@
 import { View } from 'react-native'
 import { Badge } from './Controls'
 import { Icon } from './Icon'
+import { Photo } from './Photo'
+import { sceneForTopic } from '@/lib/photos'
 import { Card } from './Surfaces'
 import { Text } from './Text'
 import type { CommunityEvent } from '@/api/types'
@@ -20,6 +22,8 @@ export function EventCard({ event }: { event: CommunityEvent }) {
         <Badge label={event.mode === 'online' ? 'Online' : 'In person'} tone="plain" />
         {isHappeningNow(event, t) ? <Badge tone="sun" label="Happening now" /> : null}
       </View>
+      <View style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>
+        <View style={{ flex: 1 }}>
       <Text variant="h3" style={{ marginTop: 10 }}>
         {event.title}
       </Text>
@@ -29,6 +33,9 @@ export function EventCard({ event }: { event: CommunityEvent }) {
       <Text variant="small" muted numberOfLines={2} style={{ marginTop: 4 }}>
         {event.blurb}
       </Text>
+        </View>
+        <Photo scene={sceneForTopic(event.kind)} style={{ width: 76, height: 76, borderRadius: 18 }} />
+      </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
         <Icon name="heart" size={16} color={event.interestedByMe ? colors.moss : colors.muted} />
         <Text variant="caption" muted>

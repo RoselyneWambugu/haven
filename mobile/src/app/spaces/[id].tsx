@@ -14,6 +14,8 @@ import { spaceById } from '@/data/spaces'
 import { go, goBack } from '@/lib/nav'
 import { canRead, spaceFeed } from '@/lib/spaces'
 import { useDb } from '@/store/db'
+import { PageHero } from '@/components/PageHero'
+import { sceneForTopic } from '@/lib/photos'
 
 /** One support space: its welcome and rules, who looks after it, and its own feed. A sensitive space asks you to join before you can read it. */
 export default function SpacePage() {
@@ -38,6 +40,7 @@ export default function SpacePage() {
   if (!plan) {
     return (
       <Screen testID="space-locked" header={<TopBar back title={space.name} />}>
+        <PageHero scene={sceneForTopic(space.name)} height={96} />
         <Text variant="title">{space.name}</Text>
         <PlanGate what="Support spaces" />
       </Screen>

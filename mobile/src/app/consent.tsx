@@ -8,6 +8,7 @@ import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { go, resetTo } from '@/lib/nav'
 import { colors } from '@/theme'
+import { Sketch } from '@/components/Sketch'
 
 /** A separate link, so tapping a checkbox label never opens a page by accident. */
 function ReadLink({ label }: { label: string }) {
@@ -62,6 +63,7 @@ export default function Consent() {
       <Text variant="caption" muted>
         Step 5 of 5
       </Text>
+      <Sketch text="Just so we are clear" deco="smile" tilt={-3} size={24} />
       <Text variant="title">Last step: your privacy, your choice</Text>
       <Banner tone="green" icon="lock" title="Others never see your real name.">
         They see only your pen name and avatar. Your details stay in a private profile.

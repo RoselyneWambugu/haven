@@ -18,6 +18,7 @@ import { clock, dayLong } from '@/lib/time'
 import { useDb } from '@/store/db'
 import { useMoney } from '@/store/useMoney'
 import { colors } from '@/theme'
+import { PageHero } from '@/components/PageHero'
 
 const LABEL: Record<Mode, string> = { chat: 'Chat', voice: 'Voice call', video: 'Video call' }
 
@@ -52,6 +53,7 @@ export default function Book() {
 
   return (
     <Screen testID="book-screen" header={<TopBar back title={t.name} />} footer={<Button testID="book-continue" label={start === null ? 'Pick a time' : `Continue · ${money(price)}`} disabled={start === null} onPress={next} />}>
+      <PageHero scene="room-warm" note="Take your time" height={92} />
       <Text variant="title">Book a session</Text>
       {offer ? (
         <Banner testID="flake-offer" tone="green" icon="check" title={`${offer.pct}% off`}>

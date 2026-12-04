@@ -24,6 +24,8 @@ import { useDb } from '@/store/db'
 import { useNow } from '@/store/useNow'
 import type { GroupMessage, ReportReason } from '@/api'
 import { colors, MAX_WIDTH } from '@/theme'
+import { PageHero } from '@/components/PageHero'
+import { sceneForTopic } from '@/lib/photos'
 
 const REASONS: { value: ReportReason; label: string }[] = [
   { value: 'harassment', label: 'Harassment or bullying' },
@@ -71,6 +73,7 @@ export default function GroupChatScreen() {
   if (!room) {
     return (
       <Screen testID="group-detail" header={<TopBar back title="Group chat" />}>
+        <PageHero scene={sceneForTopic(g.topic)} height={100} />
         <Text variant="title">{g.topic}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           <Badge icon="clock" label={whenLabel(g.startsAt, t)} />

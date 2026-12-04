@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { api, type Mode } from '@/api'
-import { Portrait } from '@/components/Art'
+import { Portrait } from '@/components/Photo'
 import { Button } from '@/components/Button'
 import { Badge, Chip } from '@/components/Controls'
 import { Field } from '@/components/Field'
@@ -91,7 +91,7 @@ export default function Profile() {
         </Panel>
         <Panel title="What members see" tone="lichen" style={{ flex: wide ? 2 : undefined, width: wide ? undefined : '100%' }} testID="profile-preview">
           <View style={{ flexDirection: 'row', gap: 12 }}>
-            <Portrait tone={th.tone} width={64} height={76} />
+            <Portrait id={th.id} style={{ width: 64, height: 76, borderRadius: 18 }} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="h3">{th.name}</Text>
               <Text variant="small" muted>

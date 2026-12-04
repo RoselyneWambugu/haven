@@ -192,7 +192,7 @@ Last updated at PRD v0.38 (backend slices 1 to 6, accounts and privacy, peer mat
 | Q-70 | Polls on posts follow-ups: add a poll to a post after it is published (today only when writing it); posts with a poll also listed in the Polls tab; a poll on a support-space post; the asker closes it early | v1.15 |
 | Q-71 | The latest talk in the feed: the kept-kind note takes a lot of room at the top of the Feed (make it shorter or collapse it once read); a way to see only the latest talk without the topic filter; staff screens and audit text still say gossip | v1.16 |
 | Q-72 | Real pictures: swap the drawn stand-in pictures for licensed photos (Home, community topics, Watch posters), and let therapists upload their own portrait from the portal (with review) | v1.17 |
-| Q-73 | The new look on the remaining screens: Help, welcome, plans, booking, portals and the website still use the old layout with the new colours and type; an optional date strip on My sessions | v1.17 |
+| Q-73 | The therapist portal and staff dashboards take the new colours and type but keep their dense table layouts; give them the new look (pictures, notes, lotus edges) if wanted; an optional date strip on My sessions | v1.18 |
 | Q-47 | Pay therapist payouts through M-Pesa B2C; card payments; add the M-Pesa secrets and test in the sandbox before launch | v0.58 |
 | Q-46 | Pay therapists through a payment provider instead of by hand; tax on earnings | v0.57 |
 | Q-45 | Run `supabase/document_retention_cleanup.sql` in the SQL editor so verification documents are removed 12 months after their decision (kept 12 months, decided). Also: virus scanning of uploads; letting a person remove a file they sent | v0.56 |

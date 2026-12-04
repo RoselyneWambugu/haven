@@ -13,6 +13,7 @@ import { REMOTE } from '@/backend/client'
 import { getDb } from '@/store/db'
 import type { AvatarKind, Res } from '@/api'
 import { colors } from '@/theme'
+import { Sketch } from '@/components/Sketch'
 
 /**
  * Pen name and avatar (PRD PRF-1, PRF-9). The name is checked as it is typed, and
@@ -62,6 +63,7 @@ export default function PenName() {
       <Text variant="caption" muted>
         Step 3 of 5
       </Text>
+      <Sketch text="Pick a name that is not yours" deco="smile" tilt={-3} size={24} />
       <Text variant="title">Choose a pen name and avatar</Text>
       <Text variant="body" muted>
         This is the only name others will see. Avoid your real name.

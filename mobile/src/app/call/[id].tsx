@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { api } from '@/api'
-import { Portrait, Ripple } from '@/components/Art'
+import { Ripple } from '@/components/Art'
+import { Portrait } from '@/components/Photo'
 import { Icon, type IconName } from '@/components/Icon'
 import { Screen, TopBar } from '@/components/Layout'
 import { Text } from '@/components/Text'
@@ -85,7 +86,7 @@ export default function Call() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
         <View style={{ width: 240, height: 240, alignItems: 'center', justifyContent: 'center' }}>
           {connected ? <Ripple size={150} color="rgba(221,231,203,0.5)" /> : null}
-          <Portrait tone={t.tone} width={110} height={130} />
+          <Portrait id={t.id} style={{ width: 110, height: 130, borderRadius: 28 }} />
         </View>
         <Text variant="h2" color={colors.paper}>
           {t.name}

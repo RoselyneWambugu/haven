@@ -13,6 +13,7 @@ import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { go, replace } from '@/lib/nav'
 import { colors } from '@/theme'
+import { Sketch } from '@/components/Sketch'
 
 /** The demo has no inbox: logging in with an email sends a code that the next screen shows. */
 function DemoEmailLogin() {
@@ -25,6 +26,7 @@ function DemoEmailLogin() {
   }
   return (
     <Screen testID="login-email" keyboard header={<TopBar back />} footer={<Button testID="login-email-submit" label="Send code" onPress={send} />}>
+      <Sketch text="Welcome back" deco="smile" tilt={-3} size={24} />
       <Text variant="title">Log in with email</Text>
       <Text variant="body" muted>
         We’ll email you a 6-digit code. In this demo the code is shown on the next screen.

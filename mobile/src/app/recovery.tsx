@@ -6,6 +6,7 @@ import { Screen, TopBar } from '@/components/Layout'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { resetTo } from '@/lib/nav'
+import { Sketch } from '@/components/Sketch'
 
 type Option = 'device' | 'number' | 'other'
 
@@ -28,6 +29,7 @@ export default function Recovery() {
         )
       }
     >
+      <Sketch text="We will get you back in" deco="smile" tilt={-3} size={24} />
       <Text variant="title">Get back into your account</Text>
       <Text variant="body" muted>
         Choose what fits. Your chats and data stay untouched.

@@ -15,6 +15,8 @@ import { whenLabel } from '@/lib/groupChat'
 import { goBack } from '@/lib/nav'
 import { useDb } from '@/store/db'
 import { colors } from '@/theme'
+import { PageHero } from '@/components/PageHero'
+import { sceneForTopic } from '@/lib/photos'
 
 /** An event: when, where, who runs it, and one button to say you are interested. */
 export default function EventDetail() {
@@ -54,6 +56,7 @@ export default function EventDetail() {
         <Badge label={event.mode === 'online' ? 'Online' : 'In person'} tone="plain" />
         {isHappeningNow(event, t) ? <Badge tone="sun" label="Happening now" /> : null}
       </View>
+      <PageHero scene={sceneForTopic(event.kind)} height={100} />
       <Text variant="title">{event.title}</Text>
       {event.cancelled ? (
         <Banner testID="event-cancelled" tone="clay" icon="clock" title="This event was cancelled">
