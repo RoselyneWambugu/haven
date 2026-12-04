@@ -3,7 +3,6 @@ import { View } from 'react-native'
 import { api, type StaffRole } from '@/api'
 import { REMOTE } from '@/backend/client'
 import { remoteAdmin } from '@/backend/remoteAdmin'
-import { normaliseKenyanPhone } from '@/lib/identity'
 import { Button } from '@/components/Button'
 import { Badge, Chip } from '@/components/Controls'
 import { Field } from '@/components/Field'
@@ -28,7 +27,7 @@ export default function Roles() {
   const [error, setError] = useState<string | null>(null)
   const [ok, setOk] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ id: string; name: string; role: StaffRole } | null>(null)
-  const [adding, setAdding] = useState<{ name: string; role: StaffRole; phone: string; email: string; by: 'phone' | 'email' } | null>(null)
+  const [adding, setAdding] = useState<{ name: string; role: StaffRole; email: string } | null>(null)
   if (!a) return null
   const admin = a.role === 'admin'
   const pending = REMOTE ? (a.staffPending ?? null) : a.pendingStaff
@@ -98,7 +97,7 @@ export default function Roles() {
             ) : null}
           </View>
         ))}
-        {admin ? <Button testID="add-staff" size="sm" variant="quiet" icon="plus" label="Add a person" disabled={!!pending} onPress={() => { setError(null); setAdding({ name: '', role: 'moderator', phone: '', email: '', by: 'phone' }) }} /> : null}
+        {admin ? <Button testID="add-staff" size="sm" variant="quiet" icon="plus" label="Add a person" disabled={!!pending} onPress={() => { setError(null); setAdding({ name: '', role: 'moderator', email: '' }) }} /> : null}
         <Text variant="caption" muted>
           Keep at least {MIN_ACTIVE_ADMINS} active Admins so every sensitive change can have a second approver. You can’t change your own account.
         </Text>
@@ -211,19 +210,10 @@ export default function Roles() {
                 <Chip key={r} label={roleName(r)} selected={adding.role === r} onPress={() => setAdding({ ...adding, role: r })} />
               ))}
             </View>
-            {REMOTE ? (
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Chip testID="add-by-phone" label="By phone number" selected={adding.by === 'phone'} onPress={() => setAdding({ ...adding, by: 'phone' })} />
-                <Chip testID="add-by-email" label="By email" selected={adding.by === 'email'} onPress={() => setAdding({ ...adding, by: 'email' })} />
-              </View>
-            ) : null}
-            {REMOTE && adding.by === 'phone' ? <Field testID="new-staff-phone" label="Phone number" prefix="+254" placeholder="712 345 678" value={adding.phone} onChangeText={(v) => setAdding({ ...adding, phone: v })} keyboardType="phone-pad" /> : null}
-            {REMOTE && adding.by === 'email' ? <Field testID="new-staff-email" label="Email" placeholder="name@example.com" value={adding.email} onChangeText={(v) => setAdding({ ...adding, email: v })} keyboardType="email-address" autoCapitalize="none" /> : null}
+            {REMOTE ? <Field testID="new-staff-email" label="Email" placeholder="name@example.com" value={adding.email} onChangeText={(v) => setAdding({ ...adding, email: v })} keyboardType="email-address" autoCapitalize="none" /> : null}
             <Text variant="caption" muted>
               {REMOTE
-                ? adding.by === 'email'
-                  ? 'They become staff the first time this email signs in (with Google, or an email and password) at the staff sign-in page. Staff who use an email and password have no second factor, so Google is the safer choice.'
-                  : 'They become staff the first time this number signs in at the staff sign-in page.'
+                ? 'They become staff the first time this email signs in (with Google, or an email and password) at the staff sign-in page. Staff who use an email and password have no second factor, so Google is the safer choice.'
                 : 'They set up their second factor the first time they sign in.'}
             </Text>
             {error ? <Banner tone="clay">{error}</Banner> : null}
@@ -232,11 +222,8 @@ export default function Roles() {
               label="Propose"
               onPress={async () => {
                 let r: { ok: boolean; error?: string; value?: unknown }
-                if (REMOTE && adding.by === 'email') {
+                if (REMOTE) {
                   r = await remoteAdmin.addStaffEmail(adding.name, adding.role, adding.email)
-                } else if (REMOTE) {
-                  const n = normaliseKenyanPhone(adding.phone)
-                  r = n ? await remoteAdmin.addStaff(adding.name, adding.role, n) : { ok: false, error: 'Enter a Kenyan mobile number, like 0712 345 678.' }
                 } else r = api.team.proposeStaff({ kind: 'add', name: adding.name, role: adding.role })
                 result(r, REMOTE ? sent(r as { ok: boolean; value?: { proposed: boolean } }) : 'Sent for approval by a second Admin.')
                 if (r.ok) setAdding(null)

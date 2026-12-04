@@ -3,9 +3,8 @@ import { Pressable, View } from 'react-native'
 import { api } from '@/api'
 import { REMOTE } from '@/backend/client'
 import { remoteAdmin } from '@/backend/remoteAdmin'
-import { normaliseKenyanPhone } from '@/lib/identity'
 import { Button } from '@/components/Button'
-import { Badge, Chip } from '@/components/Controls'
+import { Badge } from '@/components/Controls'
 import { Field } from '@/components/Field'
 import { StaffDocuments } from '@/components/StaffDocuments'
 import { Panel, PortalPage } from '@/components/Portal'
@@ -30,10 +29,8 @@ export default function Therapists() {
   const [picked, setPicked] = useState<string | null>(null)
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [phone, setPhone] = useState('')
   const [linkError, setLinkError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
-  const [linkBy, setLinkBy] = useState<'phone' | 'email'>('phone')
   const links = a?.therapistLinks ?? {}
   const apps = api.admin.applicants()
   const standing = a?.therapistStanding ?? {}
@@ -58,15 +55,6 @@ export default function Therapists() {
     setError(null)
     setReason('')
     setPicked(null)
-  }
-  async function link() {
-    if (!sel) return
-    const n = normaliseKenyanPhone(phone)
-    if (!n) return setLinkError('Enter a Kenyan mobile number, like 0712 345 678.')
-    const r = await remoteAdmin.linkTherapist(sel.id, n)
-    if (!r.ok) return setLinkError(r.error)
-    setLinkError(null)
-    setPhone('')
   }
   async function linkEmail() {
     if (!sel) return
@@ -143,21 +131,8 @@ export default function Therapists() {
                 </>
               ) : (
                 <>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Chip testID="link-by-phone" label="By phone number" selected={linkBy === 'phone'} onPress={() => { setLinkBy('phone'); setLinkError(null) }} />
-                    <Chip testID="link-by-email" label="By email" selected={linkBy === 'email'} onPress={() => { setLinkBy('email'); setLinkError(null) }} />
-                  </View>
-                  {linkBy === 'phone' ? (
-                    <>
-                      <Field testID="link-phone" label="Phone number" prefix="+254" placeholder="712 345 678" value={phone} onChangeText={(v) => { setPhone(v); setLinkError(null) }} keyboardType="phone-pad" error={linkError} />
-                      <Button testID="link-therapist-go" label="Link number" onPress={link} />
-                    </>
-                  ) : (
-                    <>
-                      <Field testID="link-email" label="Email" placeholder="name@example.com" value={email} onChangeText={(v) => { setEmail(v); setLinkError(null) }} keyboardType="email-address" autoCapitalize="none" error={linkError} />
-                      <Button testID="link-therapist-email-go" label="Link email" onPress={linkEmail} />
-                    </>
-                  )}
+                  <Field testID="link-email" label="Email" placeholder="name@example.com" value={email} onChangeText={(v) => { setEmail(v); setLinkError(null) }} keyboardType="email-address" autoCapitalize="none" error={linkError} />
+                  <Button testID="link-therapist-email-go" label="Link email" onPress={linkEmail} />
                 </>
               )}
               {links[sel.id] && (links[sel.id].linked || links[sel.id].pending) && linkError ? (
