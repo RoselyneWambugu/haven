@@ -8,4 +8,4 @@ import { REMOTE } from '@/backend/client'
 export const MEMBERS_ON_WEB = !(REMOTE && Platform.OS === 'web')
 
 /** The first part of an address that the website still serves when members are not offered. */
-export const WEB_PAGES = new Set(['portal', 'admin', 'landing', 'about', 'urgent', 'mobile-app', 'auth-callback', 'login-email', 'signup-email', 'forgot-password', 'reset-password', 'settings', 'help', 'recovery'])
+export const WEB_PAGES = new Set(['portal', 'admin', 'staff', 'landing', 'about', 'urgent', 'mobile-app', 'auth-callback', 'login-email', 'signup-email', 'forgot-password', 'reset-password', 'settings', 'help', 'recovery'])

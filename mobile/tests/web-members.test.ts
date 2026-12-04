@@ -52,7 +52,7 @@ describe('the website without members', () => {
   it('turns member screens off on the live website, and keeps them in the demo', async () => {
     const m = await load()
     expect(m.web.MEMBERS_ON_WEB).toBe(false)
-    expect(m.web.WEB_PAGES.has('portal') && m.web.WEB_PAGES.has('admin') && m.web.WEB_PAGES.has('landing') && m.web.WEB_PAGES.has('urgent')).toBe(true)
+    expect(m.web.WEB_PAGES.has('portal') && m.web.WEB_PAGES.has('admin') && m.web.WEB_PAGES.has('staff') && m.web.WEB_PAGES.has('landing') && m.web.WEB_PAGES.has('urgent')).toBe(true)
     for (const member of ['login', 'register', 'consent', 'home', 'chat', 'welcome']) expect(m.web.WEB_PAGES.has(member)).toBe(false)
     vi.unstubAllEnvs()
     vi.resetModules()
