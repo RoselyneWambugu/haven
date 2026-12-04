@@ -93,6 +93,12 @@ await step('therapist-and-staff-links', async () => {
   await tid('landing').waitFor()
   await tid('staff-link').click()
   await page.waitForURL('**/staff/sign-in')
+  // Therapists can sign up from the top bar, next to Sign in.
+  await page.goto(`${BASE}/`)
+  await tid('landing').waitFor()
+  await shot('150d-top-bar-sign-up')
+  await tid('landing-therapist-signup').click()
+  await page.waitForURL('**/portal/apply')
   // the old address still works
   await page.goto(`${BASE}/admin/sign-in`)
   await page.waitForURL('**/staff/sign-in')

@@ -112,7 +112,7 @@ export default function Landing() {
   return (
     <ScrollView testID="landing" style={{ flex: 1, backgroundColor: colors.paper }} contentContainerStyle={{ paddingBottom: 0 }}>
       {/* Top bar */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: pad, paddingVertical: 16, backgroundColor: colors.milk, borderBottomWidth: 1, borderBottomColor: colors.line, zIndex: 30 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: wide ? 14 : 8, paddingHorizontal: pad, paddingVertical: 16, backgroundColor: colors.milk, borderBottomWidth: 1, borderBottomColor: colors.line, zIndex: 30 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <LogoMark size={46} />
           <View>
@@ -125,6 +125,15 @@ export default function Landing() {
           </View>
         </View>
         <View style={{ flex: 1 }} />
+        <Pressable
+          testID="landing-therapist-signup"
+          accessibilityRole="button"
+          accessibilityLabel="Therapist sign up"
+          onPress={() => go('/portal/apply')}
+          style={{ minHeight: 44, paddingHorizontal: 20, borderRadius: 999, borderWidth: 1.5, borderColor: colors.moss, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text variant="label" color={colors.mossDeep}>{wide ? 'Therapist sign up' : 'Sign up'}</Text>
+        </Pressable>
         <SignInMenu />
       </View>
 
