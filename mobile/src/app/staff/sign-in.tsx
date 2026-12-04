@@ -11,7 +11,7 @@ import { useDb } from '@/store/db'
 import { Button } from '@/components/Button'
 import { Chip } from '@/components/Controls'
 import { Field } from '@/components/Field'
-import { GoogleButton } from '@/components/GoogleButton'
+import { SignInForm } from '@/components/SignInForm'
 import { StaffMfa } from '@/components/StaffMfa'
 import { PageHero } from '@/components/PageHero'
 import { Panel } from '@/components/Portal'
@@ -100,8 +100,11 @@ export default function StaffSignIn() {
             Internal use only. Everything you do here is logged.
           </Text>
           <Panel title="Sign in">
-            <GoogleButton testID="admin-google" purpose="admin" label="Sign in with Google" onFail={(code) => { if (code === 'mfa') { setError(null); setMfa(true); return true } if (code === 'setup') { setError(null); setSetup(true); return true } }} onNext={() => router.replace('/staff/overview' as never)} />
-            <Button testID="admin-email-signin" variant="quiet" label="Sign in with email and password" onPress={() => go('/login-email?for=admin')} />
+            <SignInForm
+              purpose="admin"
+              onFail={(code) => { if (code === 'mfa') { setError(null); setMfa(true); return true } if (code === 'setup') { setError(null); setSetup(true); return true } }}
+              onNext={() => router.replace('/staff/overview' as never)}
+            />
           </Panel>
           <Panel title="First time here?">
             <Text variant="small">Use the email address an Admin has linked to your staff account.</Text>

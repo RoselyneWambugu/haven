@@ -2,7 +2,7 @@ import { Platform, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import { api } from '@/api'
 import { Button } from '@/components/Button'
-import { GoogleButton } from '@/components/GoogleButton'
+import { SignInForm } from '@/components/SignInForm'
 import { PageHero } from '@/components/PageHero'
 import { Panel } from '@/components/Portal'
 import { Banner } from '@/components/Surfaces'
@@ -28,11 +28,9 @@ export default function PortalSignIn() {
           Echo is for licensed therapists. Clients are anonymous: you see a pen name and avatar only.
         </Text>
         {REMOTE ? (
-          <Panel tone="lichen">
+          <Panel>
             <Text variant="label">Sign in</Text>
-            <Text variant="small">Use the email address Echo has linked to your therapist account.</Text>
-            <GoogleButton testID="portal-google" purpose="portal" label="Sign in with Google" onNext={() => router.replace('/portal/today' as never)} />
-            <Button testID="portal-email-signin" variant="quiet" label="Sign in with email and password" onPress={() => go('/login-email?for=portal')} />
+            <SignInForm purpose="portal" onNext={() => router.replace('/portal/today' as never)} />
             <Banner tone="green" icon="lock">
               Only an email Echo has linked to a therapist account can open the portal.
             </Banner>
