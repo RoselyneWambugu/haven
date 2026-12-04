@@ -193,6 +193,7 @@ Last updated at PRD v0.38 (backend slices 1 to 6, accounts and privacy, peer mat
 | Q-71 | The latest talk in the feed: the kept-kind note takes a lot of room at the top of the Feed (make it shorter or collapse it once read); a way to see only the latest talk without the topic filter; staff screens and audit text still say gossip | v1.16 |
 | Q-72 | Real pictures: swap the drawn stand-in pictures for licensed photos (Home, community topics, Watch posters), and let therapists upload their own portrait from the portal (with review) | v1.17 |
 | Q-73 | An optional date strip on My sessions; picture headers inside individual portal and staff pages (the frame, panels, notes and sign-in pages already have the new look) | v1.19 |
+| Q-74 | Push notifications for tags (today they appear in the app's notification list when the app syncs); a tagged person who has left the conversation; letting staff see a comment's dislike count in a case | v1.20 |
 | Q-47 | Pay therapist payouts through M-Pesa B2C; card payments; add the M-Pesa secrets and test in the sandbox before launch | v0.58 |
 | Q-46 | Pay therapists through a payment provider instead of by hand; tax on earnings | v0.57 |
 | Q-45 | Run `supabase/document_retention_cleanup.sql` in the SQL editor so verification documents are removed 12 months after their decision (kept 12 months, decided). Also: virus scanning of uploads; letting a person remove a file they sent | v0.56 |

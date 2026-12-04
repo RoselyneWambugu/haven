@@ -3,6 +3,7 @@ import { now } from '@/lib/clock'
 import { neighbouringBands } from '@/lib/identity'
 import { uid } from '@/lib/id'
 import { canChat, planState } from '@/lib/plan'
+import { tagsIn, threadNames, untag } from '@/lib/mentions'
 import { detectBlockedContent, explainBlock } from '@/lib/safety'
 import { getDb, update, updateAccount } from '@/store/db'
 import { showToast } from '@/store/toast'
@@ -327,14 +328,20 @@ function addReply(id: string, kind: 'peer' | 'therapist') {
   const p = db.posts.find((x) => x.id === id)
   if (!p || !p.mine || p.status !== 'published' || !db.content.flags.forum) return
   if (p.comments.some((c) => (kind === 'therapist' ? !!c.therapistId : !c.mine && !c.therapistId))) return
-  const { text, peer } = postReply(kind, p.title, p.body)
+  const { text: said, peer } = postReply(kind, p.title, p.body)
+  // A peer tags the member by pen name, the way people do when they answer someone.
+  const me = db.account?.public.penName
+  const tagged = kind === 'peer' && !!me
+  const text = tagged ? `@${me} ${said}` : said
   const th = THERAPISTS.find((x) => x.id === spaceById(p.space)?.facilitatorId) ?? THERAPISTS[0]
   const c: ForumComment = {
     id: uid('cm'), authorName: kind === 'therapist' ? th.name : peer.name, authorAvatar: kind === 'therapist' ? 'leaf' : peer.avatar, authorKey: kind === 'therapist' ? undefined : `peer-${peer.name}`,
     therapistId: kind === 'therapist' ? th.id : null, therapistName: kind === 'therapist' ? th.name : null, text, at: now(), hiddenReason: null, mine: false,
+    mentions: tagged && me ? [me] : [], mentionsMe: tagged, likes: 0, myReaction: 0,
   }
   setPost(id, (x) => ({ ...x, comments: [...x.comments, c] }))
-  notify.push('forum', `reply:${c.id}`, 'New reply to your post', `${c.authorName} replied to “${p.title}”.`, `/forum/${id}`)
+  if (tagged) notify.push('forum', `tag:${c.id}`, 'You were tagged', `${c.authorName} tagged you in “${p.title}”.`, `/forum/${id}?comment=${c.id}`)
+  else notify.push('forum', `reply:${c.id}`, 'New reply to your post', `${c.authorName} replied to “${p.title}”.`, `/forum/${id}`)
 }
 
 function publishPending(id: string) {
@@ -464,14 +471,30 @@ export const forum = {
     if (a.standing === 'paused') return { ok: false, error: 'Your account is paused.', code: 'paused' }
     const t = text.trim()
     if (!t) return { ok: false, error: 'Write a comment first.', code: 'empty' }
-    const check = detectBlockedContent(t)
+    // A tag (@PenName) of someone in the conversation is a name, not a social handle.
+    const names = threadNames(post, a.public.penName, true)
+    const check = detectBlockedContent(untag(t, names))
     if (check.blocked) return { ok: false, error: explainBlock(check.reasons), code: 'blocked' }
     const c: ForumComment = {
       id: uid('cm'), authorName: a.public.penName, authorAvatar: a.public.avatar, therapistId: null, therapistName: null,
-      text: t, at: now(), hiddenReason: null, mine: true,
+      text: t, at: now(), hiddenReason: null, mine: true, mentions: tagsIn(t, names).filter((n) => n.toLowerCase() !== a.public.penName.toLowerCase()), mentionsMe: false, likes: 0, myReaction: 0,
     }
     setPost(postId, (p) => ({ ...p, comments: [...p.comments, c] }))
     return { ok: true, value: { comment: c } }
+  },
+
+  /** Likes or dislikes someone else's comment: 1, -1, or 0 to take it back. The dislike count is never shown to members. */
+  react(postId: string, commentId: string, value: -1 | 0 | 1): Res | Promise<Res> {
+    const gate = requirePlan('The community')
+    if (gate) return gate
+    const c = getDb().posts.find((p) => p.id === postId)?.comments.find((x) => x.id === commentId)
+    if (!c) return { ok: false, error: 'That comment is gone.', code: 'gone' }
+    if (c.mine) return { ok: false, error: 'You can’t react to your own comment.', code: 'own' }
+    setPost(postId, (p) => ({
+      ...p,
+      comments: p.comments.map((x) => (x.id === commentId ? { ...x, myReaction: value, likes: Math.max(0, (x.likes ?? 0) + (value === 1 ? 1 : 0) - (x.myReaction === 1 ? 1 : 0)) } : x)),
+    }))
+    return { ok: true, value: undefined }
   },
 
   toggleSupport(id: string): void {

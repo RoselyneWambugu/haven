@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
+import type { ScrollViewInstance } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { api } from '@/api'
 import { PersonTap } from '@/components/PersonCard'
@@ -26,6 +27,8 @@ import { isPoll } from '@/lib/polls'
 import { PollCard, PostPoll } from '@/components/PollCard'
 import { PageHero } from '@/components/PageHero'
 import { sceneForTopic } from '@/lib/photos'
+import { activeTag, insertTag, MAX_TAGS, pieces, suggest, tagsIn, threadNames, untag } from '@/lib/mentions'
+import type { ForumComment } from '@/api'
 
 const REASONS: { value: ReportReason; label: string }[] = [
   { value: 'harassment', label: 'Harassment or bullying' },
@@ -38,7 +41,7 @@ const REASONS: { value: ReportReason; label: string }[] = [
 const EDIT_MS = 15 * 60_000
 
 export default function PostDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, comment: focusId } = useLocalSearchParams<{ id: string; comment?: string }>()
   const post = useDb((s) => s.posts.find((p) => p.id === id))
   const forumOn = useDb((s) => s.content.flags.forum)
   const plan = usePlan()
@@ -51,6 +54,29 @@ export default function PostDetail() {
   const [eTitle, setETitle] = useState('')
   const [eBody, setEBody] = useState('')
   const [eError, setEError] = useState<string | null>(null)
+  const [commentMenu, setCommentMenu] = useState<ForumComment | null>(null)
+  const scrollRef = useRef<ScrollViewInstance>(null)
+  const spots = useRef<Record<string, number>>({})
+  const scrolled = useRef<string | null>(null)
+  const myName = useDb((s) => s.account?.public.penName)
+  const [focused, setFocused] = useState<string | null>(focusId ?? null)
+
+  // Opening a "you were tagged" notification lands on the comment, and marks it for a few seconds.
+  useEffect(() => {
+    if (focusId) {
+      setFocused(focusId)
+      scrolled.current = null
+      const t = setTimeout(() => setFocused(null), 6000)
+      return () => clearTimeout(t)
+    }
+  }, [focusId])
+  const reveal = (cid: string, y: number) => {
+    spots.current[cid] = y
+    if (cid === focusId && scrolled.current !== cid) {
+      scrolled.current = cid
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true })
+    }
+  }
 
   if (!post) {
     return (
@@ -69,7 +95,13 @@ export default function PostDetail() {
     )
   }
   const canEdit = post.mine && now() - post.createdAt <= EDIT_MS
-  const draftBlock = detectBlockedContent(text)
+  const names = threadNames(post, myName, true)
+  const pickable = threadNames(post, myName)
+  const tagged = tagsIn(text, names)
+  const typing = activeTag(text)
+  const options = typing && tagged.length < MAX_TAGS ? suggest(pickable, typing.query, tagged) : []
+  // A tag of someone in the conversation is a name, not a social handle.
+  const draftBlock = detectBlockedContent(untag(text, names))
 
   async function sendComment() {
     const r = await api.forum.comment(post!.id, text)
@@ -82,6 +114,7 @@ export default function PostDetail() {
     <Screen
       testID="post-detail"
       keyboard
+      scrollRef={scrollRef}
       header={
         <TopBar
           back
@@ -102,7 +135,21 @@ export default function PostDetail() {
             ) : error ? (
               <Banner tone="clay">{error}</Banner>
             ) : null}
+            {options.length ? (
+              <View testID="tag-suggestions" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {options.map((n) => (
+                  <Pressable key={n} testID={`tag-pick-${n}`} accessibilityRole="button" accessibilityLabel={`Tag ${n}`} onPress={() => setText(insertTag(text, n))} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.lichen, justifyContent: 'center' }}>
+                    <Text variant="small" bold color={colors.mossDeep}>@{n}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+              {pickable.length ? (
+                <Pressable testID="tag-button" accessibilityRole="button" accessibilityLabel="Tag someone" onPress={() => !typing && setText((t) => `${t}${t && !/\s$/.test(t) ? ' ' : ''}@`)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.lichen, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text variant="label" color={colors.mossDeep}>@</Text>
+                </Pressable>
+              ) : null}
               <View style={{ flex: 1 }}>
                 <Field testID="comment-input" label="Add a comment" hideLabel placeholder="Add a kind comment" value={text} onChangeText={(v) => { setText(v); setError(null) }} maxLength={600} />
               </View>
@@ -163,8 +210,11 @@ export default function PostDetail() {
       {isGossip(post) || isPoll(post) ? null : <Text variant="h3">{post.comments.length ? `${post.comments.length} comment${post.comments.length === 1 ? '' : 's'}` : 'No comments yet'}</Text>}
       {(isGossip(post) || isPoll(post) ? [] : post.comments).map((c) => {
         const th = c.therapistId ? THERAPISTS.find((t) => t.id === c.therapistId) : null
+        const on = focused === c.id
+        const canReact = !c.mine
         return (
-          <Card key={c.id} tone={th ? 'lichen' : 'milk'}>
+          <View key={c.id} testID={`comment-${c.id}`} onLayout={(e) => reveal(c.id, e.nativeEvent.layout.y)} style={on ? { borderRadius: 22, borderWidth: 2, borderColor: colors.moss } : { borderRadius: 22, borderWidth: 2, borderColor: 'transparent' }}>
+          <Card tone={th || on ? 'lichen' : 'milk'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               {th ? (
                 <>
@@ -186,6 +236,11 @@ export default function PostDetail() {
               <Text variant="caption" muted>
                 {relative(c.at, now())}
               </Text>
+              {!c.mine && !th ? (
+                <Pressable testID={`comment-menu-${c.id}`} accessibilityRole="button" accessibilityLabel="Comment options" onPress={() => setCommentMenu(c)} hitSlop={6} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', marginRight: -8 }}>
+                  <Icon name="dotsv" size={20} color={colors.muted} />
+                </Pressable>
+              ) : null}
             </View>
             {c.hiddenReason ? (
               <Text variant="small" muted italic style={{ marginTop: 6 }}>
@@ -193,7 +248,15 @@ export default function PostDetail() {
               </Text>
             ) : (
               <Text variant="small" style={{ marginTop: 6 }}>
-                {c.text}
+                {pieces(c.text, c.mentions).map((x, i) =>
+                  x.tag ? (
+                    <Text key={i} variant="small" bold color={colors.mossDeep}>
+                      {x.text}
+                    </Text>
+                  ) : (
+                    x.text
+                  ),
+                )}
               </Text>
             )}
             {th ? (
@@ -207,16 +270,75 @@ export default function PostDetail() {
                   </Text>
                 </Pressable>
               </View>
-            ) : !c.mine ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Report comment" onPress={() => setReporting({ target: 'comment', id: c.id })} style={{ minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' }}>
-                <Text variant="caption" muted>
-                  Report
-                </Text>
-              </Pressable>
+            ) : !c.hiddenReason ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                {canReact ? (
+                  <>
+                    <Pressable
+                      testID={`comment-like-${c.id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={c.myReaction === 1 ? 'Remove your like' : 'Like this comment'}
+                      accessibilityState={{ selected: c.myReaction === 1 }}
+                      onPress={() => void api.forum.react(post.id, c.id, c.myReaction === 1 ? 0 : 1)}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: c.myReaction === 1 ? colors.moss : colors.lichen }}
+                    >
+                      <Icon name="thumbup" size={16} color={c.myReaction === 1 ? colors.white : colors.mossDeep} />
+                      <Text variant="caption" bold color={c.myReaction === 1 ? colors.white : colors.mossDeep}>
+                        {c.likes ?? 0}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      testID={`comment-dislike-${c.id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={c.myReaction === -1 ? 'Remove your dislike' : 'Dislike this comment'}
+                      accessibilityState={{ selected: c.myReaction === -1 }}
+                      onPress={() => void api.forum.react(post.id, c.id, c.myReaction === -1 ? 0 : -1)}
+                      style={{ minHeight: 36, minWidth: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: c.myReaction === -1 ? colors.clay : colors.lichen }}
+                    >
+                      <Icon name="thumbdown" size={16} color={c.myReaction === -1 ? colors.white : colors.mossDeep} />
+                    </Pressable>
+                  </>
+                ) : (c.likes ?? 0) > 0 ? (
+                  <View testID={`comment-likes-${c.id}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Icon name="thumbup" size={16} color={colors.mossDeep} />
+                    <Text variant="caption" muted>
+                      {c.likes} {c.likes === 1 ? 'like' : 'likes'}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
             ) : null}
           </Card>
+          </View>
         )
       })}
+
+      <Sheet visible={!!commentMenu} onClose={() => setCommentMenu(null)} title="Comment options">
+        <View>
+          <Row
+            testID="comment-report"
+            icon="flag"
+            title="Report"
+            sub="A person on our team reviews it. They are not told who reported."
+            onPress={() => {
+              const c = commentMenu
+              setCommentMenu(null)
+              if (c) setReporting({ target: 'comment', id: c.id })
+            }}
+          />
+          <Row
+            icon="mute"
+            title={`Mute ${commentMenu?.authorName ?? ''}`}
+            sub="You won’t see their posts."
+            last
+            onPress={() => {
+              const k = commentMenu?.authorKey
+              setCommentMenu(null)
+              if (k) api.forum.muteAuthor(k)
+            }}
+          />
+        </View>
+      </Sheet>
 
       <Sheet visible={menu} onClose={() => setMenu(false)} title="Post options">
         <View>

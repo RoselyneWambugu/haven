@@ -41,10 +41,14 @@ describe('replies to a member’s post', () => {
   it('send a notification for each reply, once', () => {
     api.forum.create({ topic: 'Grief', title: 'A hard week', body: 'Work has been heavy and I am tired.' })
     vi.advanceTimersByTime(90_000)
+    // The peer tags the member by pen name, so that one is told as a tag; the therapist's is a plain reply.
     const replies = getDb().notifications.filter((n) => n.title === 'New reply to your post')
-    expect(replies).toHaveLength(2)
+    expect(replies).toHaveLength(1)
     expect(replies[0].href).toBe(`/forum/${mine().id}`)
-    expect(replies.every((n) => !n.body.includes('tired'))).toBe(true)
+    const tags = getDb().notifications.filter((n) => n.title === 'You were tagged')
+    expect(tags).toHaveLength(1)
+    expect(tags[0].href).toBe(`/forum/${mine().id}?comment=${mine().comments[0].id}`)
+    expect([...replies, ...tags].every((n) => !n.body.includes('tired'))).toBe(true)
   })
   it('do not repeat, and stop if the post is removed or posting is off', () => {
     api.forum.create({ topic: 'Grief', title: 'A hard week', body: 'Work has been heavy and I am tired.' })
@@ -60,7 +64,7 @@ describe('replies to a member’s post', () => {
     api.forum.create({ topic: 'Grief', title: 'I cannot go on', body: 'I want to end my life, I feel hopeless.' })
     vi.advanceTimersByTime(16_000)
     vi.advanceTimersByTime(21_000)
-    expect(mine().comments[0].text).toBe(PEER_HEAVY_REPLY)
+    expect(mine().comments[0].text).toBe(`@QuietHeron ${PEER_HEAVY_REPLY}`)
     expect(PEER_HEAVY_REPLY).toContain('Urgent help')
   })
   it('never share contact details or invite anyone to book', () => {

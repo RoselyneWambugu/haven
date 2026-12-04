@@ -187,6 +187,14 @@ export interface ForumComment {
   mine: boolean
   /** An opaque key for the author, so their pen name can be tapped for a light card. Not set for therapists. */
   authorKey?: string
+  /** Pen names tagged in the comment (only people already in the conversation). */
+  mentions?: string[]
+  /** The member was tagged in this comment. */
+  mentionsMe?: boolean
+  /** How many people liked it. Dislikes are never shown to members. */
+  likes?: number
+  /** The member's own reaction: 1 liked, -1 disliked, 0 none. */
+  myReaction?: -1 | 0 | 1
 }
 
 export interface ForumPost {

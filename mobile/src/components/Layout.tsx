@@ -1,4 +1,5 @@
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import type { ScrollViewInstance } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useT } from '@/i18n'
@@ -110,7 +111,7 @@ export function TopBar({
 // ---------------------------------------------------------------------------
 
 export function Screen({
-  children, header, footer, scroll = true, tab, dark, padded = true, gap = 14, testID, keyboard, backdrop, bare,
+  children, header, footer, scroll = true, tab, dark, padded = true, gap = 14, testID, keyboard, backdrop, bare, scrollRef,
 }: {
   children?: React.ReactNode
   header?: React.ReactNode
@@ -122,6 +123,8 @@ export function Screen({
   backdrop?: React.ReactNode
   /** No lotus and leaves at the edges (they are on by default, on light screens). */
   bare?: boolean
+  /** To scroll to a place on the screen. */
+  scrollRef?: React.Ref<ScrollViewInstance>
   padded?: boolean
   gap?: number
   testID?: string
@@ -136,6 +139,7 @@ export function Screen({
       <View style={{ paddingTop: insets.top, paddingHorizontal: padded ? 18 : 0 }}>{header}</View>
       {scroll ? (
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: padded ? 18 : 0, paddingTop: 6, paddingBottom: tab ? DOCK_SPACE + insets.bottom : footer ? 12 : insets.bottom + 24, gap }}
           showsVerticalScrollIndicator={false}

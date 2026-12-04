@@ -64,6 +64,38 @@ describe('syncing the community', () => {
     expect(titles).toContain('New reply to your post')
   })
 
+  it('tells a member they were tagged, and the notice opens that comment', async () => {
+    const at = new Date(Date.now() - 60_000).toISOString()
+    fake({ feed: { ok: true, posts: [{ ...POST, comments: [{ id: 'c5', author_name: 'GentleFern', author_avatar: 'fern', author_key: 'k-2', text: 'Hello @Me, thank you.', at, mine: false, mentions: ['Me'], mentions_me: true, likes: 2, my_reaction: 1 }] }], spaces: [] } })
+    await syncForum()
+    await syncForum()
+    const tags = getDb().notifications.filter((n) => n.title === 'You were tagged')
+    expect(tags).toHaveLength(1)
+    expect(tags[0].href).toBe('/forum/p1?comment=c5')
+    expect(getDb().posts[0].comments[0]).toMatchObject({ mentions: ['Me'], mentionsMe: true, likes: 2, myReaction: 1 })
+  })
+
+  it('does not tell a member about a tag from someone they muted, or an old one', async () => {
+    const at = new Date(Date.now() - 60_000).toISOString()
+    const old = new Date(Date.now() - 30 * 86_400_000).toISOString()
+    update({ mutedAuthors: ['k-2'] } as never)
+    fake({ feed: { ok: true, posts: [{ ...POST, comments: [
+      { id: 'c5', author_name: 'GentleFern', author_avatar: 'fern', author_key: 'k-2', text: 'Hi @Me', at, mine: false, mentions: ['Me'], mentions_me: true },
+      { id: 'c6', author_name: 'SoftDune', author_avatar: 'moon', author_key: 'k-3', text: 'Hi @Me', at: old, mine: false, mentions: ['Me'], mentions_me: true },
+    ] }], spaces: [] } })
+    await syncForum()
+    expect(getDb().notifications.filter((n) => n.title === 'You were tagged')).toHaveLength(0)
+  })
+
+  it('likes a comment at once, tells the server, and refuses your own', async () => {
+    const calls = fake({ feed: { ok: true, posts: [POST], spaces: [] } })
+    await syncForum()
+    expect(await remoteForum.react('p1', 'c1', 1)).toMatchObject({ ok: true })
+    expect(calls.find((c) => c.name === 'react_comment')?.args).toEqual({ p_comment: 'c1', p_value: 1 })
+    update({ posts: getDb().posts.map((p) => ({ ...p, comments: p.comments.map((c) => ({ ...c, mine: true })) })) } as never)
+    expect(await remoteForum.react('p1', 'c1', 1)).toMatchObject({ ok: false, code: 'own' })
+  })
+
   it('keeps what it had when the server can’t be reached', async () => {
     fake()
     await syncForum()

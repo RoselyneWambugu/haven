@@ -49,9 +49,18 @@ const P: Record<string, string[]> = {
   thumbdown: ['M7 13V4H4v9z', 'M7 13l4 7c1.5 0 2.5-1.2 2.2-2.7L12.7 15H19a2 2 0 0 0 2-2.4l-1.3-6.4A2 2 0 0 0 17.8 5H7'],
 }
 
-export type IconName = keyof typeof P | 'dots'
+export type IconName = keyof typeof P | 'dots' | 'dotsv'
 
 export function Icon({ name, size = 22, color = colors.ink, stroke = 1.8 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
+  if (name === 'dotsv') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Circle cx={12} cy={5} r={1.7} fill={color} />
+        <Circle cx={12} cy={12} r={1.7} fill={color} />
+        <Circle cx={12} cy={19} r={1.7} fill={color} />
+      </Svg>
+    )
+  }
   if (name === 'dots') {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

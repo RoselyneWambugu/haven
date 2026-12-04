@@ -6,6 +6,7 @@ import { spaceById } from '@/data/spaces'
 import { now } from '@/lib/clock'
 import { detectBlockedContent, explainBlock } from '@/lib/safety'
 import { canChat, planState } from '@/lib/plan'
+import { threadNames, untag } from '@/lib/mentions'
 import { getDb, update } from '@/store/db'
 import { showToast } from '@/store/toast'
 import { supabase } from './client'
@@ -13,7 +14,7 @@ import { detectNames, explainNames, GOSSIP_SPACE, GOSSIP_TOPIC, isGossip } from 
 import { cleanOptions, isPoll, validatePoll } from '@/lib/polls'
 import type { PollState } from '@/api/types'
 
-interface RemoteComment { id: string; author_name: string; author_avatar: AvatarKind; author_key?: string; text: string; at: string; mine: boolean }
+interface RemoteComment { id: string; author_name: string; author_avatar: AvatarKind; author_key?: string; text: string; at: string; mine: boolean; mentions?: string[]; mentions_me?: boolean; likes?: number; my_reaction?: number }
 interface RemotePost {
   id: string
   author_name: string
@@ -43,6 +44,7 @@ async function rpc(name: string, args?: Record<string, unknown>): Promise<Reply>
 
 const toComment = (c: RemoteComment): ForumComment => ({
   id: c.id, authorName: c.author_name, authorAvatar: c.author_avatar, authorKey: c.author_key, therapistId: null, therapistName: null, text: c.text, at: ms(c.at), hiddenReason: null, mine: c.mine,
+  mentions: c.mentions ?? [], mentionsMe: c.mentions_me === true, likes: c.likes ?? 0, myReaction: c.my_reaction === 1 ? 1 : c.my_reaction === -1 ? -1 : 0,
 })
 
 const toPost = (p: RemotePost): ForumPost => ({
@@ -65,12 +67,18 @@ export function syncForum(): Promise<void> {
       const prevPoll = before.get(p.id)?.poll
       return prevPoll ? { ...post, poll: prevPoll } : post
     })
+    // Being tagged is told to the person tagged, wherever the conversation is. Only recent ones, so a new phone does not wake up with a pile.
+    const muted = new Set(getDb().mutedAuthors)
+    for (const p of posts)
+      for (const c of p.comments)
+        if (c.mentionsMe && !c.mine && now() - c.at < 7 * 86_400_000 && !(c.authorKey && muted.has(c.authorKey)))
+          notify.push('forum', `tag:${c.id}`, 'You were tagged', `${c.authorName} tagged you in “${p.title}”.`, `/forum/${p.id}?comment=${c.id}`)
     for (const p of posts) {
       const prev = before.get(p.id)
       if (!p.mine || !prev) continue
       if (prev.status === 'pending' && p.status === 'published') notify.push('forum', `post:${p.id}`, 'Your post is now live', p.title, `/forum/${p.id}`)
       const known = new Set(prev.comments.map((c) => c.id))
-      for (const c of p.comments) if (!c.mine && !known.has(c.id)) notify.push('forum', `reply:${c.id}`, 'New reply to your post', `${c.authorName} replied to “${p.title}”.`, `/forum/${p.id}`)
+      for (const c of p.comments) if (!c.mine && !c.mentionsMe && !known.has(c.id)) notify.push('forum', `reply:${c.id}`, 'New reply to your post', `${c.authorName} replied to “${p.title}”.`, `/forum/${p.id}`)
     }
     update({ posts, spaces: d.spaces ?? [] })
     await syncPolls()
@@ -178,7 +186,7 @@ export const remoteForum = {
     if (gate) return gate as Res<{ comment: ForumComment }>
     const t = text.trim()
     if (!t) return { ok: false, error: 'Write a comment first.', code: 'empty' }
-    const check = detectBlockedContent(t)
+    const check = detectBlockedContent(untag(t, post ? threadNames(post, getDb().account?.public.penName, true) : []))
     if (check.blocked) return { ok: false, error: explainBlock(check.reasons), code: 'blocked' }
     const r = await rpc('add_comment', { p_post: postId, p_text: t })
     if (!r.ok) return { ok: false, error: r.error, code: r.code }
@@ -186,6 +194,20 @@ export const remoteForum = {
     const comment = getDb().posts.find((p) => p.id === postId)?.comments.find((c) => c.id === String(r.comment_id))
     if (!comment) return { ok: false, error: OFFLINE, code: 'network' }
     return { ok: true, value: { comment } }
+  },
+
+  /** Likes or dislikes someone else's comment. Shown at once, then confirmed by the server. */
+  async react(postId: string, commentId: string, value: -1 | 0 | 1): Promise<Res> {
+    const gate = needsPlan()
+    if (gate) return gate
+    const was = getDb().posts.find((p) => p.id === postId)?.comments.find((c) => c.id === commentId)
+    if (was?.mine) return { ok: false, error: 'You can’t react to your own comment.', code: 'own' }
+    update((s) => ({
+      posts: s.posts.map((p) => (p.id === postId ? { ...p, comments: p.comments.map((c) => (c.id === commentId ? { ...c, myReaction: value, likes: Math.max(0, (c.likes ?? 0) + (value === 1 ? 1 : 0) - (c.myReaction === 1 ? 1 : 0)) } : c)) } : p)),
+    }))
+    const r = await rpc('react_comment', { p_comment: commentId, p_value: value })
+    await syncForum()
+    return r.ok ? { ok: true, value: undefined } : { ok: false, error: r.error, code: r.code }
   },
 
   toggleSupport(id: string): void {
