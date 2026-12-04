@@ -55,13 +55,50 @@ const MOOD_LINE: Record<Mood, string> = {
   1: 'Thank you for saying so. You don’t have to carry it alone. Someone here will listen.',
 }
 
-function NavLink({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
+/** One "Sign in" button that opens a short list: which door are you going through? Tapping anywhere else closes it. */
+function SignInMenu() {
+  const [open, setOpen] = useState(false)
+  const choose = (path: string) => {
+    setOpen(false)
+    go(path)
+  }
+  const items: { testID: string; label: string; sub: string; icon: IconName; path: string }[] = [
+    ...(MEMBERS_ON_WEB ? [{ testID: 'signin-member', label: 'I’m a member', sub: 'Sign in to support and community', icon: 'chats' as IconName, path: '/login' }] : []),
+    { testID: 'nav-therapist', label: 'I’m a therapist', sub: 'Open the therapist portal', icon: 'heart', path: '/portal' },
+    { testID: 'landing-staff', label: 'Echo staff', sub: 'Open the staff dashboard', icon: 'shield', path: '/staff/sign-in' },
+  ]
   return (
-    <Pressable testID={testID} accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}>
-      <Text variant="small" color={colors.fern}>
-        {label}
-      </Text>
-    </Pressable>
+    <View style={{ position: 'relative', zIndex: 30 }}>
+      {open ? <Pressable accessibilityLabel="Close the sign-in list" accessibilityRole="button" onPress={() => setOpen(false)} style={{ position: 'absolute', top: -2000, bottom: -2000, left: -4000, right: -4000 }} /> : null}
+      <Pressable
+        testID="landing-signin"
+        accessibilityRole="button"
+        accessibilityLabel="Sign in"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((v) => !v)}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 20, borderRadius: 999, backgroundColor: colors.moss }}
+      >
+        <Text variant="label" color={colors.white}>Sign in</Text>
+        <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}>
+          <Icon name="chevron" size={14} color={colors.white} />
+        </View>
+      </Pressable>
+      {open ? (
+        <View testID="signin-menu" accessibilityRole="menu" style={{ position: 'absolute', top: 52, right: 0, width: 280, padding: 8, gap: 2, borderRadius: 22, backgroundColor: colors.milk, borderWidth: 1, borderColor: colors.line, shadowColor: colors.ink, shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 8 }}>
+          {items.map((it) => (
+            <Pressable key={it.testID} testID={it.testID} accessibilityRole="menuitem" accessibilityLabel={it.label} onPress={() => choose(it.path)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: pressed ? colors.lichen : 'transparent' })}>
+              <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.lichen, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={it.icon} size={18} color={colors.mossDeep} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="label">{it.label}</Text>
+                <Text variant="caption" muted>{it.sub}</Text>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </View>
   )
 }
 
@@ -75,7 +112,7 @@ export default function Landing() {
   return (
     <ScrollView testID="landing" style={{ flex: 1, backgroundColor: colors.paper }} contentContainerStyle={{ paddingBottom: 0 }}>
       {/* Top bar */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: pad, paddingVertical: 16, backgroundColor: colors.milk, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: pad, paddingVertical: 16, backgroundColor: colors.milk, borderBottomWidth: 1, borderBottomColor: colors.line, zIndex: 30 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <LogoMark size={46} />
           <View>
@@ -88,13 +125,7 @@ export default function Landing() {
           </View>
         </View>
         <View style={{ flex: 1 }} />
-        {wide ? <NavLink testID="nav-therapist" label="Therapist sign in" onPress={() => go('/portal')} /> : null}
-        <Button testID="nav-download" label="Get the app" size="sm" variant="quiet" icon="phone" block={false} onPress={() => go('/mobile-app')} />
-        {MEMBERS_ON_WEB ? (
-          <Button testID="landing-signin" label="Sign in" size="sm" variant="ghost" block={false} onPress={() => go('/login')} />
-        ) : (
-          <Button testID="landing-staff" label="Staff sign in" size="sm" variant="ghost" block={false} onPress={() => go('/staff/sign-in')} />
-        )}
+        <SignInMenu />
       </View>
 
       {/* Hero */}
