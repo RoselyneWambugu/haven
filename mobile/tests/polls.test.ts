@@ -110,3 +110,53 @@ describe('polls in the app', () => {
     expect(r).toMatchObject({ ok: true, value: { pending: true } })
   })
 })
+
+describe('a poll at the bottom of a post', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    resetClock()
+    update(freshState())
+    register()
+    update((s) => ({ account: { ...s.account!, hasPostedBefore: true } }))
+  })
+  const post = (space?: string) => {
+    const r = api.forum.create({ topic: 'Wellbeing', title: 'A slow week at work', body: 'It was a slow week and I am not sure how I feel.', space })
+    if (!r.ok) throw new Error('post')
+    return r.value.post
+  }
+
+  it('can be added once to your own community post, and stays out of the Polls list', () => {
+    const p = post()
+    expect(api.forum.attachPoll(p.id, { question: 'Do slow weeks help you rest?', options: ['Yes', 'No', 'Sometimes'] }).ok).toBe(true)
+    const after = getDb().posts.find((x) => x.id === p.id)!
+    expect(after.poll!.question).toBe('Do slow weeks help you rest?')
+    expect(after.poll!.options).toHaveLength(3)
+    expect(isPoll(after)).toBe(false)
+    expect(pollFeed(getDb().posts).some((x) => x.id === p.id)).toBe(false)
+    expect(api.forum.attachPoll(p.id, { question: 'Another question for this post?', options: ['Yes', 'No'] })).toMatchObject({ ok: false, code: 'has-poll' })
+  })
+
+  it('takes votes like any poll: once, then the counts', () => {
+    const p = post()
+    api.forum.attachPoll(p.id, { question: 'Do slow weeks help you rest?', options: ['Yes', 'No'] })
+    expect(api.forum.vote(p.id, 0).ok).toBe(true)
+    expect(getDb().posts.find((x) => x.id === p.id)!.poll).toMatchObject({ myVote: 0 })
+    expect(api.forum.vote(p.id, 1)).toMatchObject({ ok: false, code: 'voted' })
+  })
+
+  it('checks the poll like any other, and only allows names off gossip', () => {
+    const p = post()
+    expect(api.forum.attachPoll(p.id, { question: 'Short', options: ['Yes', 'No'] })).toMatchObject({ ok: false, code: 'invalid' })
+    expect(api.forum.attachPoll(p.id, { question: 'Call me on 0712 345 678 to answer?', options: ['Yes', 'No'] })).toMatchObject({ ok: false, code: 'invalid' })
+    expect(validatePoll('Should Wanjiku quit her job this year?', ['Yes', 'No'], false)).toBeNull()
+    expect(validatePoll('Should Wanjiku quit her job this year?', ['Yes', 'No'], true)).toMatch(/name/)
+  })
+
+  it('cannot go on a poll or on someone else’s post', () => {
+    const own = api.forum.createPoll({ question: Q, options: ['Walk', 'Music'] })
+    if (!own.ok) throw new Error('poll')
+    expect(api.forum.attachPoll(own.value.post.id, { question: 'Nesting another one here?', options: ['Yes', 'No'] })).toMatchObject({ ok: false })
+    const other = getDb().posts.find((x) => !x.mine && !x.space)!
+    expect(api.forum.attachPoll(other.id, { question: 'Can I add a question here?', options: ['Yes', 'No'] })).toMatchObject({ ok: false, code: 'gone' })
+  })
+})

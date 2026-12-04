@@ -8,6 +8,9 @@ export const POLL_TOPIC = 'Polls'
 export const POLL_DAYS = 7
 export const POLL_LIMITS = { minQuestion: 10, maxQuestion: 120, minOptions: 2, maxOptions: 4, maxOption: 40 }
 
+/** A post (community or gossip) can carry one poll at its bottom. Polls, support-space posts and posts that already have one can't. */
+export const canAddPoll = (p: Pick<ForumPost, 'space' | 'poll'>): boolean => !p.poll && (!p.space || p.space === 'gossip')
+
 export const isPoll = (p: Pick<ForumPost, 'space'>): boolean => p.space === POLL_SPACE
 
 export const pollOpen = (poll: Pick<PollState, 'closesAt'>, now: number): boolean => now < poll.closesAt
@@ -27,7 +30,7 @@ export function shares(poll: PollState): number[] {
 export const cleanOptions = (options: string[]): string[] => options.map((o) => o.trim()).filter(Boolean)
 
 /** Checks a new poll. Returns a plain reason, or null when it is fine. */
-export function validatePoll(question: string, options: string[]): string | null {
+export function validatePoll(question: string, options: string[], checkNames = true): string | null {
   const q = question.trim()
   if (q.length < POLL_LIMITS.minQuestion) return `Ask a question of at least ${POLL_LIMITS.minQuestion} characters.`
   if (q.length > POLL_LIMITS.maxQuestion) return `Keep the question under ${POLL_LIMITS.maxQuestion} characters.`
@@ -38,7 +41,7 @@ export function validatePoll(question: string, options: string[]): string | null
   const all = `${q}\n${opts.join('\n')}`
   const blocked = detectBlockedContent(all)
   if (blocked.blocked) return explainBlock(blocked.reasons)
-  const names = detectNames(all)
+  const names = checkNames ? detectNames(all) : []
   if (names.length) return explainNames(names)
   return null
 }

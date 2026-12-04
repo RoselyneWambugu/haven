@@ -17,7 +17,7 @@ import { spaceById } from '@/data/spaces'
 import { needsCheck } from '@/lib/spaces'
 import { demoSince } from '@/lib/personCard'
 import { detectNames, explainNames, GOSSIP_SPACE, GOSSIP_TOPIC, isGossip } from '@/lib/gossip'
-import { cleanOptions, isPoll, POLL_DAYS, POLL_SPACE, POLL_TOPIC, pollOpen, validatePoll } from '@/lib/polls'
+import { canAddPoll, cleanOptions, isPoll, POLL_DAYS, POLL_SPACE, POLL_TOPIC, pollOpen, validatePoll } from '@/lib/polls'
 import type { AvatarKind, Conversation, EvidenceLine, ReportRecord, ForumComment, ForumPost, Message, Peer, ReportReason, ReportTarget, Res } from './types'
 
 const SEC = 1000
@@ -405,12 +405,26 @@ export const forum = {
     return { ok: true, value: { post, pending } }
   },
 
+  /** Adds a poll at the bottom of your own community or gossip post: a question and two to four answers. One per post, and it closes after a week. */
+  attachPoll(id: string, input: { question: string; options: string[] }): Res {
+    const gate = requirePlan('The community')
+    if (gate) return gate
+    const p = getDb().posts.find((x) => x.id === id && x.mine)
+    if (!p || p.status === 'hidden') return { ok: false, error: 'That post isn’t here.', code: 'gone' }
+    if (!canAddPoll(p)) return { ok: false, error: p.poll ? 'This post already has a poll.' : 'A poll can only go at the bottom of a community or gossip post.', code: p.poll ? 'has-poll' : 'space' }
+    const err = validatePoll(input.question, input.options, p.space === GOSSIP_SPACE)
+    if (err) return { ok: false, error: err, code: 'invalid' }
+    const opts = cleanOptions(input.options)
+    setPost(id, (x) => ({ ...x, poll: { question: input.question.trim(), options: opts.map((text) => ({ text, votes: 0 })), myVote: null, closesAt: now() + POLL_DAYS * 24 * 3600_000 } }))
+    return { ok: true, value: undefined }
+  },
+
   /** Votes once in a poll. The answer can't be changed, and nobody is told who voted. */
   vote(id: string, idx: number): Res {
     const gate = requirePlan('The community')
     if (gate) return gate
     const p = getDb().posts.find((x) => x.id === id)
-    if (!p || !p.poll || !isPoll(p) || p.status !== 'published') return { ok: false, error: 'That poll isn’t here.', code: 'gone' }
+    if (!p || !p.poll || p.status !== 'published') return { ok: false, error: 'That poll isn’t here.', code: 'gone' }
     if (!pollOpen(p.poll, now())) return { ok: false, error: 'This poll has closed.', code: 'closed' }
     if (p.poll.myVote !== null) return { ok: false, error: 'You have already voted in this poll.', code: 'voted' }
     if (!p.poll.options[idx]) return { ok: false, error: 'Choose one of the answers.', code: 'option' }

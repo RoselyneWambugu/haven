@@ -3,6 +3,7 @@ import { Avatar } from './Art'
 import { Badge } from './Controls'
 import { Icon } from './Icon'
 import { PersonTap } from './PersonCard'
+import { PostPoll } from './PollCard'
 import { Card } from './Surfaces'
 import { Text } from './Text'
 import { now } from '@/lib/clock'
@@ -36,6 +37,7 @@ export function PostCard({ post, showTopic = true }: { post: ForumPost; showTopi
       <Text variant="small" muted numberOfLines={3} style={{ marginTop: 4 }}>
         {post.body}
       </Text>
+      <PostPoll post={post} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <Icon name="heart" size={16} color={post.supportedByMe ? colors.moss : colors.muted} />

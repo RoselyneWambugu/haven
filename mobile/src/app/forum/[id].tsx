@@ -23,7 +23,7 @@ import type { ReportReason } from '@/api'
 import { colors } from '@/theme'
 import { isGossip } from '@/lib/gossip'
 import { isPoll } from '@/lib/polls'
-import { PollCard } from '@/components/PollCard'
+import { PollCard, PostPoll } from '@/components/PollCard'
 
 const REASONS: { value: ReportReason; label: string }[] = [
   { value: 'harassment', label: 'Harassment or bullying' },
@@ -123,6 +123,7 @@ export default function PostDetail() {
       </View>
       {isPoll(post) && post.poll ? <PollCard post={post} open={false} /> : <Text variant="title">{post.title}</Text>}
       {isPoll(post) ? null : <Text variant="body">{post.body}</Text>}
+      {isPoll(post) ? null : <PostPoll post={post} />}
       {post.status === 'pending' ? (
         <Banner tone="sun" icon="clock" title="Being checked">
           Only you can see this until it’s checked. Comments open once it’s live.

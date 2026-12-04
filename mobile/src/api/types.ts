@@ -211,6 +211,8 @@ export interface ForumPost {
 
 /** The answers to a poll. A count is null while the member may not see it yet (before they vote, so counts can't sway them). */
 export interface PollState {
+  /** Set on a poll at the bottom of a post (a poll post's question is its title). */
+  question?: string
   options: { text: string; votes: number | null }[]
   myVote: number | null
   closesAt: number

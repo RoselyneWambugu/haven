@@ -20,18 +20,8 @@ import { colors } from '@/theme'
  */
 export function PollCard({ post, open = true }: { post: ForumPost; open?: boolean }) {
   const poll = post.poll
-  const [error, setError] = useState<string | null>(null)
   if (!poll) return null
   const t = now()
-  const live = pollOpen(poll, t)
-  const results = showResults(post, poll, t)
-  const pct = shares(poll)
-  const canVote = live && poll.myVote === null && post.status === 'published'
-
-  async function vote(i: number) {
-    const r = await api.forum.vote(post.id, i)
-    setError(r.ok ? null : r.error)
-  }
 
   return (
     <Card testID={`poll-${post.id}`} accessibilityLabel={`Poll: ${post.title}`}>
@@ -51,6 +41,29 @@ export function PollCard({ post, open = true }: { post: ForumPost; open?: boolea
       <Pressable accessibilityRole="link" accessibilityLabel={`${post.title}. Open`} onPress={() => open && go(`/forum/${post.id}`)} style={{ marginTop: 10 }}>
         <Text variant="h3">{post.title}</Text>
       </Pressable>
+      <PollAnswers post={post} />
+    </Card>
+  )
+}
+
+/** The answers to tap, any error, and the vote count and closing time. Used by a poll post and by a poll at the bottom of a post. */
+export function PollAnswers({ post }: { post: ForumPost }) {
+  const poll = post.poll
+  const [error, setError] = useState<string | null>(null)
+  if (!poll) return null
+  const t = now()
+  const live = pollOpen(poll, t)
+  const results = showResults(post, poll, t)
+  const pct = shares(poll)
+  const canVote = live && poll.myVote === null && post.status === 'published'
+
+  async function vote(i: number) {
+    const r = await api.forum.vote(post.id, i)
+    setError(r.ok ? null : r.error)
+  }
+
+  return (
+    <View>
       <View style={{ gap: 8, marginTop: 12 }}>
         {poll.options.map((o, i) => {
           const mine = poll.myVote === i
@@ -90,6 +103,17 @@ export function PollCard({ post, open = true }: { post: ForumPost; open?: boolea
         {results ? `${totalVotes(poll)} ${totalVotes(poll) === 1 ? 'vote' : 'votes'} · ` : canVote ? 'Vote to see how others answered · ' : ''}
         {closesIn(poll, t)}
       </Text>
-    </Card>
+    </View>
+  )
+}
+
+/** A poll at the bottom of a post: its question, then the answers. Voting here doesn't open the post. */
+export function PostPoll({ post }: { post: ForumPost }) {
+  if (!post.poll?.question) return null
+  return (
+    <View testID={`post-poll-${post.id}`} accessibilityLabel={`Poll: ${post.poll.question}`} style={{ marginTop: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper }}>
+      <Text variant="label">{post.poll.question}</Text>
+      <PollAnswers post={post} />
+    </View>
   )
 }

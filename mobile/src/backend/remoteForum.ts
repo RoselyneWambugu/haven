@@ -73,7 +73,7 @@ export function syncForum(): Promise<void> {
       for (const c of p.comments) if (!c.mine && !known.has(c.id)) notify.push('forum', `reply:${c.id}`, 'New reply to your post', `${c.authorName} replied to “${p.title}”.`, `/forum/${p.id}`)
     }
     update({ posts, spaces: d.spaces ?? [] })
-    if (posts.some((p) => isPoll(p))) await syncPolls()
+    await syncPolls()
   })().finally(() => {
     syncing = null
   })
@@ -135,6 +135,19 @@ export const remoteForum = {
     const post = getDb().posts.find((p) => p.id === id)
     if (!post) return { ok: false, error: OFFLINE, code: 'network' }
     return { ok: true, value: { post, pending: r.pending === true } }
+  },
+
+  /** Adds a poll at the bottom of the member's own post. Checked here for a quick answer, and again on the server. */
+  async attachPoll(id: string, input: { question: string; options: string[] }): Promise<Res> {
+    const gate = needsPlan()
+    if (gate) return gate
+    const post = getDb().posts.find((p) => p.id === id)
+    const err = validatePoll(input.question, input.options, post?.space === GOSSIP_SPACE)
+    if (err) return { ok: false, error: err, code: 'invalid' }
+    const r = await rpc('attach_poll', { p_post: id, p_question: input.question.trim(), p_options: cleanOptions(input.options) })
+    if (!r.ok) return { ok: false, error: r.error, code: r.code }
+    await syncPolls()
+    return { ok: true, value: undefined }
   },
 
   async vote(id: string, idx: number): Promise<Res> {
