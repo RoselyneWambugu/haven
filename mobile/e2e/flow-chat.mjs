@@ -70,6 +70,19 @@ await step('chat-blocked-and-ok', async () => {
   const body = await page.locator('body').innerText()
   if (!/thanks for talking/.test(body)) throw new Error('sent message missing')
 })
+await step('home-says-who-the-chat-is-with', async () => {
+  await page.waitForTimeout(700) // let the debounced save write the chat before the page reloads
+  await page.goto('http://localhost:8098/home')
+  await tid('home-chats-card').waitFor()
+  // The saved chats load a moment after the first paint, so wait for the card to say who the chat is with.
+  await page.getByTestId('home-chats-card').getByText('Match', { exact: true }).waitFor({ timeout: 8000 }).catch(() => { throw new Error('an ongoing chat with a match should say Match on Home') })
+  await shot('15-home-chat-kind')
+})
+await step('reopen-the-chat', async () => {
+  await page.goto('http://localhost:8098/chats')
+  await page.locator('[data-testid^="chat-row-"]').first().click()
+  await tid('chat').waitFor()
+})
 await step('felt-heard', async () => {
   await tid('chat-menu').click()
   await page.getByText('End this conversation').click()
@@ -91,13 +104,6 @@ await step('send-feedback', async () => {
   await shot('15c-feedback')
   await tid('fb-send').click()
   await tid('settings').waitFor()
-})
-await step('home-says-who-the-chat-is-with', async () => {
-  await page.goto('http://localhost:8098/home')
-  await tid('home-chats-card').waitFor()
-  // The saved chats load a moment after the first paint, so wait for the card to say who the chat is with.
-  await page.getByTestId('home-chats-card').getByText('Match', { exact: true }).waitFor({ timeout: 8000 }).catch(() => { throw new Error('an ongoing chat with a match should say Match on Home') })
-  await shot('15-home-chat-kind')
 })
 await step('chat-list', async () => {
   await page.goto('http://localhost:8098/chats')

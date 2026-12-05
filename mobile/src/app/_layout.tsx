@@ -8,8 +8,9 @@ import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular'
 import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium'
 import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold'
 import { Caveat_500Medium } from '@expo-google-fonts/caveat/500Medium'
-import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { api, resumeBackground } from '@/api'
+import { FarmFooter } from '@/components/Farm'
 import { LoadingScreen } from '@/components/LoadingScreen'
 import { SecurityAlert } from '@/components/SecurityAlert'
 import { HelpFab } from '@/components/HelpFab'
@@ -97,9 +98,16 @@ function Shell({ children }: { children: React.ReactNode }) {
   // The staff dashboard fills the window; the portal and the landing page keep a comfortable maximum width.
   const full = first === 'staff'
   const maxWidth = full ? '100%' : first === 'landing' ? LANDING_WIDTH : PORTAL_WIDTH
+  const insets = useSafeAreaInsets()
+  // The FARM strip sits at the very bottom, so it takes the phone's bottom margin and the screens above it don't add it twice.
   return (
     <View style={styles.backdrop}>
-      <View style={[styles.column, wide ? { maxWidth } : null, Platform.OS === 'web' && !full ? styles.columnWeb : null]}>{children}</View>
+      <View style={[styles.column, wide ? { maxWidth } : null, Platform.OS === 'web' && !full ? styles.columnWeb : null]}>
+        <View style={{ flex: 1 }}>
+          <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: 0 }}>{children}</SafeAreaInsetsContext.Provider>
+        </View>
+        <FarmFooter bottomInset={insets.bottom} />
+      </View>
     </View>
   )
 }
