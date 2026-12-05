@@ -95,8 +95,8 @@ await step('send-feedback', async () => {
 await step('home-says-who-the-chat-is-with', async () => {
   await page.goto('http://localhost:8098/home')
   await tid('home-chats-card').waitFor()
-  const card = await tid('home-chats-card').innerText()
-  if (!/Match/.test(card)) throw new Error('an ongoing chat with a match should say Match on Home')
+  // The saved chats load a moment after the first paint, so wait for the card to say who the chat is with.
+  await page.getByTestId('home-chats-card').getByText('Match', { exact: true }).waitFor({ timeout: 8000 }).catch(() => { throw new Error('an ongoing chat with a match should say Match on Home') })
   await shot('15-home-chat-kind')
 })
 await step('chat-list', async () => {

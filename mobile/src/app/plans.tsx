@@ -1,34 +1,43 @@
-import { useState } from 'react'
-import { Pressable, View } from 'react-native'
-import { api, type PlanId } from '@/api'
+import { useEffect, useState } from 'react'
+import { View } from 'react-native'
+import { api } from '@/api'
+import { REMOTE } from '@/backend/client'
+import { syncPlan } from '@/backend/remoteBilling'
 import { Button } from '@/components/Button'
-import { Badge, ToggleRow } from '@/components/Controls'
+import { Badge } from '@/components/Controls'
 import { Icon } from '@/components/Icon'
 import { Screen, TopBar } from '@/components/Layout'
 import { Banner, Card } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
 import { now } from '@/lib/clock'
+import { kes } from '@/lib/money'
 import { go } from '@/lib/nav'
-import { FREE_ITEMS, perDayKes, planIncludes, planState, savingVsDaily } from '@/lib/plan'
+import { FREE_ITEMS, planIncludes, planKes, planState, usd } from '@/lib/plan'
 import { dayLong } from '@/lib/time'
 import { useDb } from '@/store/db'
-import { useMoney } from '@/store/useMoney'
 import { colors } from '@/theme'
 import { PageHero } from '@/components/PageHero'
 
-/** Choose a plan. Each is a card to tap: the chosen one turns dark green, like the card on My plan. Urgent help and the help centre are free, and the screen says so. */
+/**
+ * Join Echo. There is one plan: $1 a month, with the first month free. The shilling amount follows the day's exchange rate.
+ * Urgent help and the help centre are free, and the screen says so.
+ */
 export default function Plans() {
-  const money = useMoney()
-  const all = useDb((s) => s.content.plans)
-  const PLANS = all.filter((p) => p.enabled)
+  const plans = useDb((s) => s.content.plans)
+  const plan = plans.find((p) => p.enabled) ?? plans[0]
+  const info = useDb((s) => s.billingInfo)
   const sub = useDb((s) => s.subscription)
-  const [plan, setPlan] = useState<PlanId>(PLANS.find((p) => p.id === 'monthly')?.id ?? PLANS[0].id)
-  const [auto, setAuto] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const chosen = PLANS.find((p) => p.id === plan) ?? PLANS[0]
-  const daily = all.find((p) => p.id === 'daily')
   const state = planState(sub, now())
-  const current = sub && state !== 'none' && state !== 'lapsed' ? sub.planId : null
+  const current = sub && state !== 'none' && state !== 'lapsed'
+  const free = info.trialAvailable && !sub
+  const dollars = plan.priceUsdCents != null ? usd(plan.priceUsdCents) : null
+  const inKes = planKes(plan, info.kesPerUsd)
+
+  // The rate and the free month come from the server, so ask for the latest when the screen opens.
+  useEffect(() => {
+    if (REMOTE) void syncPlan()
+  }, [])
 
   return (
     <Screen
@@ -37,9 +46,9 @@ export default function Plans() {
       footer={
         <Button
           testID="plans-continue"
-          label={`Continue with ${chosen.label.toLowerCase()}`}
+          label={free ? 'Start your free month' : dollars ? `Continue · ${dollars} a month` : 'Continue'}
           onPress={async () => {
-            const r = await api.billing.createCheckout({ kind: 'plan', planId: plan, autoRenew: auto && plan !== 'daily' })
+            const r = await api.billing.createCheckout({ kind: 'plan', planId: plan.id, autoRenew: true })
             if (!r.ok) return setError(r.error)
             go('/checkout')
           }}
@@ -47,61 +56,48 @@ export default function Plans() {
       }
     >
       <PageHero scene="hills-dawn" note="A gentle start" height={104} />
-      <Text variant="title">Choose a plan</Text>
+      <Text variant="title">Join Echo</Text>
       <Text variant="body" muted>
         One plan opens the whole of Echo: peer chat, the Community, support spaces, group chats and booking a therapist. Therapist sessions are paid for one at a time.
       </Text>
       {current && sub ? (
         <Banner testID="plans-current" tone="green" icon="check" title="You already have a plan">
-          Your {all.find((p) => p.id === current)?.label.toLowerCase()} plan runs until {dayLong(sub.endsAt)}. Pick another to change or extend it.
+          {sub.trial ? 'Your free month' : 'Your plan'} runs until {dayLong(sub.endsAt)}. Pay again to add another month.
         </Banner>
       ) : null}
-      <View style={{ gap: 12 }}>
-        {PLANS.map((p) => {
-          const on = plan === p.id
-          const day = perDayKes(p)
-          const saving = savingVsDaily(p, daily)
-          const fg = on ? colors.paper : colors.ink
-          const sub2 = on ? colors.lichen : colors.muted
-          return (
-            <Pressable
-              key={p.id}
-              testID={`plan-${p.id}`}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              accessibilityLabel={`${p.label}, ${money(p.priceKes)} ${p.period}${saving ? `, saves ${saving} percent a day` : ''}`}
-              onPress={() => setPlan(p.id)}
-              style={{ borderRadius: 24, padding: 18, gap: 6, backgroundColor: on ? colors.fern : '#FBF7EC', borderWidth: on ? 1.5 : 1, borderColor: on ? colors.sun : colors.line }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text variant="h2" color={fg} style={{ flex: 1 }}>
-                  {p.label}
-                </Text>
-                {current === p.id ? <Badge tone="green" label="Your plan" /> : saving && p.id !== 'daily' ? <Badge tone="sun" label={`Saves ${saving}%`} /> : null}
-                <View accessibilityElementsHidden style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: on ? colors.sun : colors.line, alignItems: 'center', justifyContent: 'center' }}>
-                  {on ? <Icon name="check" size={14} color={colors.sun} /> : null}
-                </View>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-                <Text variant="display" color={fg} style={{ fontSize: 30, lineHeight: 34 }}>
-                  {money(p.priceKes)}
-                </Text>
-                <Text variant="small" color={sub2}>
-                  {p.period}
-                </Text>
-              </View>
-              <Text variant="small" color={sub2}>
-                {p.blurb}
-                {day !== null && p.id !== 'daily' ? ` · about ${money(day)} a day` : ''}
-              </Text>
-            </Pressable>
-          )
-        })}
+      <View testID={`plan-${plan.id}`} style={{ borderRadius: 24, padding: 20, gap: 6, backgroundColor: colors.fern, borderWidth: 1.5, borderColor: colors.sun }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text variant="h2" color={colors.paper} style={{ flex: 1 }}>
+            {plan.label}
+          </Text>
+          {free ? <Badge tone="sun" label="First month free" /> : null}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+          <Text testID="plans-price" variant="display" color={colors.paper} style={{ fontSize: 34, lineHeight: 38 }}>
+            {dollars ?? kes(inKes)}
+          </Text>
+          <Text variant="small" color={colors.lichen}>
+            {plan.period.replace('per ', 'a ')}
+          </Text>
+        </View>
+        {dollars ? (
+          <Text testID="plans-kes" variant="small" color={colors.lichen}>
+            About {kes(inKes)} a month at today’s rate. M-Pesa is charged in shillings; card and PayPal are charged {dollars}.
+          </Text>
+        ) : null}
       </View>
-      {plan !== 'daily' ? <ToggleRow testID="plan-auto" on={auto} onChange={setAuto} label="Renew automatically" sub="Cancel any time. You keep access until the end of what you paid for." /> : null}
+      {free ? (
+        <Banner testID="plans-trial-note" tone="green" icon="check" title="Your first month is free">
+          You add M-Pesa, a card or PayPal now and pay nothing today. After 30 days Echo renews at {dollars ?? kes(inKes)} a month unless you cancel first. You can cancel any time in My plan, and we remind you before the first payment.
+        </Banner>
+      ) : (
+        <Text variant="small" muted>
+          Renews every month until you cancel. Cancel any time in My plan and keep full access until the end of what you paid for.
+        </Text>
+      )}
       <Card testID="plans-includes">
-        <Text variant="h3">{chosen.label} includes</Text>
-        {planIncludes(chosen).map((x) => (
+        <Text variant="h3">{plan.label} includes</Text>
+        {planIncludes(plan).map((x) => (
           <View key={x} style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
             <Icon name="check" size={16} color={colors.moss} />
             <Text variant="small" style={{ flex: 1 }}>

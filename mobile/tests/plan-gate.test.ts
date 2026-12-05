@@ -46,7 +46,7 @@ describe('the whole platform needs a paid plan', () => {
     const t = THERAPISTS[0]
     const slot = slotsFor(t, [], now()).find((s) => s.modes.includes('chat'))!
     expect(api.billing.createCheckout({ kind: 'session', therapistId: t.id, mode: 'chat', start: slot.start })).toMatchObject({ ok: false, code: 'needs-plan' })
-    expect(api.billing.createCheckout({ kind: 'plan', planId: 'monthly', autoRenew: true }).ok).toBe(true)
+    expect(api.billing.createCheckout({ kind: 'plan', planId: 'base', autoRenew: true }).ok).toBe(true)
   })
   it('refuses peer matching without a plan, as before', () => {
     expect(api.match.start()).toMatchObject({ ok: false, code: 'needs-plan' })

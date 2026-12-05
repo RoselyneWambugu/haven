@@ -226,6 +226,8 @@ await step('plan-price-needs-two-admins', async () => {
   await login('S. Kamau')
   await tid('anav-configuration').click()
   await tid('cf-plans').click()
+  if (!/Priced at \$1 a month/.test(await tid('price-note-base').innerText())) throw new Error('the one plan should say it is priced in dollars')
+  if (await tid('price-base').count()) throw new Error('a dollar-priced plan should have no shilling field')
   await tid('price-monthly').fill('1800')
   await tid('propose-plans').click()
   await tid('pending-plans').waitFor()
@@ -240,7 +242,8 @@ await step('plan-price-needs-two-admins', async () => {
   await page.waitForTimeout(500)
   await member('/plans')
   await tid('plans').waitFor()
-  if (!/KES 1,800/.test(await body())) throw new Error('members should see the new price')
+  if (!/\$1/.test(await body()) || !/a month/.test(await body())) throw new Error('members should still see $1 a month')
+  if (await tid('plan-monthly').count()) throw new Error('the older plans should stay switched off for members')
   await shot('118-member-plans')
 })
 

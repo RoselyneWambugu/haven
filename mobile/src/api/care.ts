@@ -22,14 +22,17 @@ const receipt = () => `EC-${String(Math.floor(100000 + Math.random() * 900000))}
 // ---------------------------------------------------------------------------
 
 export const billing = {
-  createCheckout(item: CheckoutItem): Res<{ title: string; amountKes: number | null }> {
+  createCheckout(item: CheckoutItem): Res<{ title: string; amountKes: number | null; trial?: boolean; amountUsdCents?: number | null }> {
     const db = getDb()
     if (!db.account) return { ok: false, error: 'Sign in first.' }
     if (item.kind === 'plan') {
       const plan = plansNow().find((p) => p.id === item.planId && p.enabled)
       if (!plan) return { ok: false, error: 'That plan is not available.' }
-      update({ checkout: { id: uid('co'), item, amountKes: plan.priceKes, createdAt: now() } })
-      return { ok: true, value: { title: `${plan.label} plan`, amountKes: plan.priceKes } }
+      const usd = plan.priceUsdCents ?? null
+      const kes = usd !== null ? Math.ceil((usd * db.billingInfo.kesPerUsd) / 100) : plan.priceKes
+      const trial = usd !== null && db.billingInfo.trialAvailable && !db.subscription
+      update({ checkout: { id: uid('co'), item, amountKes: kes, createdAt: now(), trial, amountUsdCents: usd } })
+      return { ok: true, value: { title: `${plan.label} plan`, amountKes: kes, trial, amountUsdCents: usd } }
     }
     const t = therapistOf(item.therapistId)
     if (!t || t.suspended) return { ok: false, error: 'That therapist is not available.' }
@@ -63,11 +66,12 @@ export const billing = {
           const t = now()
           const cur = db.subscription
           const start = cur && cur.endsAt > t ? cur.endsAt : t
+          const free = !!co.trial
           const sub: Subscription = {
             planId: plan.id, startedAt: t, endsAt: start + plan.days * DAY, autoRenew: item.autoRenew,
-            cancelledAt: null, method, receiptNo: rcpt,
+            cancelledAt: null, method, receiptNo: rcpt, trial: free,
           }
-          update({ subscription: sub, checkout: null })
+          update((s) => ({ subscription: sub, checkout: null, billingInfo: { ...s.billingInfo, trialAvailable: free ? false : s.billingInfo.trialAvailable } }))
           return resolve({ ok: true, receiptNo: rcpt })
         }
         const item = co.item

@@ -281,7 +281,8 @@ export interface Session {
 
 // ---------- plans and payments ----------
 
-export type PlanId = 'daily' | 'monthly' | 'yearly'
+/** 'base' is the one plan on offer: $1 a month. The older ids stay so anyone who has one keeps seeing it. */
+export type PlanId = 'base' | 'daily' | 'monthly' | 'yearly'
 
 export interface PlanDef {
   id: PlanId
@@ -289,6 +290,8 @@ export interface PlanDef {
   period: string
   blurb: string
   priceKes: number | null
+  /** The price in US cents, when the plan is priced in dollars ($1 = 100). The shilling price follows the day's exchange rate. */
+  priceUsdCents?: number | null
   days: number
 }
 
@@ -298,11 +301,14 @@ export interface Subscription {
   endsAt: number
   autoRenew: boolean
   cancelledAt: number | null
-  method: 'mpesa' | 'card'
+  method: 'mpesa' | 'card' | 'paypal'
   receiptNo: string
+  /** True while this is the free first month. */
+  trial?: boolean
 }
 
-export type PaymentMethod = 'mpesa' | 'card'
+/** Card is Visa or Mastercard through Stripe. */
+export type PaymentMethod = 'mpesa' | 'card' | 'paypal'
 
 export type CheckoutItem =
   | { kind: 'plan'; planId: PlanId; autoRenew: boolean }
@@ -311,8 +317,10 @@ export type CheckoutItem =
 export interface PaymentResult {
   ok: boolean
   receiptNo?: string
-  failure?: 'timeout' | 'insufficient' | 'cancelled' | 'unavailable' | 'taken'
+  failure?: 'timeout' | 'insufficient' | 'cancelled' | 'unavailable' | 'taken' | 'declined'
   sessionId?: string
+  /** A plain-words reason from the server, when it gave one. */
+  message?: string
 }
 
 // ---------- help ----------

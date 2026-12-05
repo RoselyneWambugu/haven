@@ -248,7 +248,7 @@ describe('forum', () => {
 describe('payments, sessions and plans', () => {
   it('buys a plan, and a failed payment leaves nothing behind', async () => {
     register()
-    expect(api.billing.createCheckout({ kind: 'plan', planId: 'monthly', autoRenew: false }).ok).toBe(true)
+    expect(api.billing.createCheckout({ kind: 'plan', planId: 'base', autoRenew: true }).ok).toBe(true)
     api.demo.failNextPayment(true)
     const p1 = api.billing.pay('mpesa')
     await vi.advanceTimersByTimeAsync(3000)
@@ -257,7 +257,8 @@ describe('payments, sessions and plans', () => {
     const p2 = api.billing.pay('mpesa')
     await vi.advanceTimersByTimeAsync(3000)
     expect(await p2).toMatchObject({ ok: true })
-    expect(getDb().subscription?.planId).toBe('monthly')
+    expect(getDb().subscription).toMatchObject({ planId: 'base', trial: true })
+    expect(getDb().billingInfo.trialAvailable).toBe(false)
   })
   it('books a therapist session and offers a free change until 24 hours before', async () => {
     registerPaid()

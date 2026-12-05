@@ -13,7 +13,8 @@ import { REMOTE } from '@/backend/client'
 import { loadPayments, type Payment } from '@/backend/remoteBilling'
 import { now } from '@/lib/clock'
 import { go } from '@/lib/nav'
-import { ALWAYS_FREE, daysLeftLabel, graceEndsAt, periodUsed, planIncludes, planState } from '@/lib/plan'
+import { kes } from '@/lib/money'
+import { ALWAYS_FREE, daysLeftLabel, graceEndsAt, periodUsed, planIncludes, planKes, planPriceLabel, planState, usd } from '@/lib/plan'
 import { dayLong } from '@/lib/time'
 import { useDb } from '@/store/db'
 import { useMoney } from '@/store/useMoney'
@@ -24,16 +25,16 @@ export default function MyPlan() {
   const sub = useDb((s) => s.subscription)
   const PLANS = useDb((s) => s.content.plans)
   const grace = useDb((s) => s.content.limits.graceDays)
-  const money = useMoney()
+  const info = useDb((s) => s.billingInfo)
   const [confirm, setConfirm] = useState(false)
   const state = planState(sub, now())
 
   if (!sub || state === 'none') {
-    const best = PLANS.find((p) => p.id === 'monthly') ?? PLANS[0]
+    const best = PLANS.find((p) => p.enabled) ?? PLANS[0]
     return (
       <Screen testID="plan-none" header={<TopBar back />} footer={<Button testID="plan-see-plans" label="See plans" onPress={() => go('/plans')} />}>
         <Text variant="title">My plan</Text>
-        <Hero eyebrow="Your plan" title="No plan yet" note="Pick one to unlock the rest of Echo." />
+        <Hero eyebrow="Your plan" title="No plan yet" note={info.trialAvailable ? 'Join for $1 a month. Your first month is free.' : 'Join for $1 a month to unlock the rest of Echo.'} />
         <IncludesCard title="What a plan gives you" items={planIncludes(best)} />
         <Text variant="small" muted>
           {ALWAYS_FREE}
@@ -46,7 +47,13 @@ export default function MyPlan() {
   const def = PLANS.find((p) => p.id === sub.planId)!
   const t = now()
   const status = state === 'lapsed' ? 'Ended' : state === 'ending' ? 'Ending' : 'Active'
-  const when = state === 'lapsed' ? `Ended ${dayLong(sub.endsAt)}` : sub.autoRenew ? `Renews ${dayLong(sub.endsAt)}` : `Ends ${dayLong(sub.endsAt)}`
+  const price = planPriceLabel(def, kes(planKes(def, info.kesPerUsd)))
+  const then = def.priceUsdCents != null ? `${usd(def.priceUsdCents)} a month` : price
+  const when = state === 'lapsed'
+    ? `Ended ${dayLong(sub.endsAt)}`
+    : sub.trial
+      ? sub.autoRenew ? `Free until ${dayLong(sub.endsAt)}, then ${then}` : `Free until ${dayLong(sub.endsAt)}`
+      : sub.autoRenew ? `Renews ${dayLong(sub.endsAt)}` : `Ends ${dayLong(sub.endsAt)}`
 
   return (
     <Screen testID="plan" header={<TopBar back />}>
@@ -58,7 +65,7 @@ export default function MyPlan() {
         statusTone={state === 'lapsed' ? 'clay' : state === 'ending' ? 'sun' : 'green'}
         big={daysLeftLabel(sub, t)}
         progress={state === 'lapsed' ? 1 : periodUsed(sub, t)}
-        note={`${money(def.priceKes)} ${def.period} · ${when}`}
+        note={`${price} · ${when}`}
         foot={`Receipt ${sub.receiptNo}`}
       />
       {state === 'lapsed' ? (
@@ -73,8 +80,16 @@ export default function MyPlan() {
       ) : null}
       {state === 'lapsed' ? <Button testID="plan-renew-now" label="Renew" onPress={() => go('/plans')} /> : <Button testID="plan-change" variant="quiet" label="Change or extend plan" onPress={() => go('/plans')} />}
       <IncludesCard title="What your plan includes" items={planIncludes(def)} />
-      <Payments sub={sub} planLabel={def.label} amount={def.priceKes} />
-      {state !== 'lapsed' && sub.planId !== 'daily' ? <ToggleRow testID="plan-renew" on={sub.autoRenew} onChange={(v) => api.billing.setAutoRenew(v)} label="Renew automatically" sub="Turn it off and you keep full access until the end date." /> : null}
+      <Payments sub={sub} planLabel={def.label} amount={sub.trial ? 0 : planKes(def, info.kesPerUsd)} />
+      {state !== 'lapsed' && sub.planId !== 'daily' ? (
+        <ToggleRow
+          testID="plan-renew"
+          on={sub.autoRenew}
+          onChange={(v) => api.billing.setAutoRenew(v)}
+          label={sub.method === 'mpesa' ? 'Remind me to renew' : 'Renew automatically'}
+          sub={sub.method === 'mpesa' ? 'M-Pesa can’t be charged for you, so we text you three days before it ends and you pay then.' : 'Turn it off and you keep full access until the end date.'}
+        />
+      ) : null}
       {state === 'active' && sub.autoRenew ? <Button testID="plan-cancel" variant="dangerGhost" label="Cancel plan" onPress={() => setConfirm(true)} /> : null}
       <Text variant="small" muted>
         {ALWAYS_FREE}
@@ -185,7 +200,7 @@ function Payments({ sub, planLabel, amount }: { sub: { receiptNo: string; starte
                   {p.title}
                 </Text>
                 {p.refund ? <Badge tone={p.refund.status === 'approved' ? 'green' : 'plain'} label={p.refund.status === 'pending' ? 'Refund requested' : p.refund.status === 'approved' ? 'Refunded' : 'Not refunded'} /> : null}
-                <Text variant="label">{money(p.amountKes)}</Text>
+                <Text variant="label">{p.amountKes === 0 ? 'Free' : money(p.amountKes)}</Text>
               </View>
               <Text variant="caption" muted>
                 Paid {dayLong(p.paidAt)}

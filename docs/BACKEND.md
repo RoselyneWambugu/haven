@@ -65,6 +65,15 @@ Six slices of the real backend are built on the existing Supabase project `haven
 - **Renewal is a flag only.** Nothing charges a member again automatically; that needs the provider (M-Pesa has no standing pull payments without extra setup).
 - **Therapist sessions** are still paid through the mock. They come with the therapists slice.
 
+### One plan, the free month and card/PayPal (v1.28)
+
+- **One plan.** `private.plans` has `base` ("Echo", 30 days, `price_usd_cents` 100). The other plans are disabled, not deleted, so existing subscriptions still resolve.
+- **Exchange rate.** `private.fx_rates` holds KES per USD. `pg_cron` job `echo-fx` runs hourly and calls the `fx-refresh` function when the rate is older than 6 hours; `fx_set` refuses a rate outside 50–500 or more than 30% from the last real one. `private.usd_to_kes(cents)` rounds up. Each order stores the rate it used (`fx_rate`) and its dollar amount.
+- **Free month.** `start_checkout` marks an order `trial` when the member has never had one (`private.trial_available`). M-Pesa: `start_trial(order, phone)` records the number and starts 30 days with no charge; the number is unique in `private.trials`, so a new account can't repeat it. Card and PayPal: the provider holds the payment method and the trial, and the webhook calls `provider_payment(..., p_trial => true)`.
+- **Renewal.** Card and PayPal renew at the provider and the webhooks extend `ends_at` (`provider_payment`, idempotent by provider reference). M-Pesa can't be pulled, so `private.tick_renewals()` (cron `echo-renewals`, every 30 minutes) queues one text three days before the end.
+- **Edge functions.** `stripe-checkout` / `paypal-checkout` (member's sign-in; make the provider's checkout page for a pending order), `stripe-webhook` / `paypal-webhook` (public, verified: Stripe's signature with `STRIPE_WEBHOOK_SECRET`; PayPal's `verify-webhook-signature` call), `billing-manage` (stop or resume renewal at the provider; Echo changes its own record only after the provider agrees), `fx-refresh`. Service-role-only database functions they use: `provider_payment`, `provider_stopped`, `provider_resumed`, `provider_subscription`, `provider_order`, `provider_member`, `paypal_plans_get/set`, `fx_set`, `fx_due`. Secrets are listed in `docs/LAUNCH.md`.
+- **Checks.** `supabase/tests/base_plan_trial.sql` (rolled back).
+
 ## Therapists and sessions (slice 5, the member's side)
 
 - **Who the therapists are.** The directory holds six sample therapists (`is_demo`) with no account behind them. They stand in for real, verified therapists until therapist onboarding is built. Nobody signs in as a therapist yet, so **nobody answers a therapist chat** and nobody marks attendance. The member's chat, booking and sessions all work; the therapist's side is the next slice.

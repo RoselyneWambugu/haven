@@ -147,6 +147,7 @@ export const SUPPORT_ORGS: SupportOrg[] = [
 
 /** Prices are placeholders until D2 is decided. The amounts are only shown in demo mode. */
 export const PLANS: PlanDef[] = [
+  { id: 'base', label: 'Echo', period: 'per month', blurb: 'Everything in Echo for $1 a month', priceKes: 130, priceUsdCents: 100, days: 30 },
   { id: 'daily', label: 'Daily', period: 'per day', blurb: 'Try it for a day', priceKes: 100, days: 1 },
   { id: 'monthly', label: 'Monthly', period: 'per month', blurb: 'Renews each month', priceKes: 1500, days: 30 },
   { id: 'yearly', label: 'Yearly', period: 'per year', blurb: 'Best value', priceKes: 12000, days: 365 },

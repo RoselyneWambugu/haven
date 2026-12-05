@@ -25,7 +25,7 @@ export default function Demo() {
       <ToggleRow label="Make the next payment fail" on={d.failNextPayment} onChange={(v) => api.demo.failNextPayment(v)} />
       <Text variant="h3">Plan</Text>
       <View style={{ gap: 8 }}>
-        <Button variant="quiet" label="Give me a monthly plan" onPress={act(() => api.demo.grantPlan('monthly'))} />
+        <Button variant="quiet" label="Give me a plan" onPress={act(() => api.demo.grantPlan('base'))} />
         <Button variant="quiet" label="End my plan now" onPress={act(() => api.demo.lapsePlan())} />
       </View>
       <Text variant="h3">Account</Text>

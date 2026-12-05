@@ -86,17 +86,23 @@ export default function Configuration() {
           {plans.map((p) => (
             <Panel key={p.id} title={`${p.label} · ${p.period}`} testID={`plan-${p.id}`}>
               <ToggleRow label="Offered to members" on={p.enabled} onChange={(v) => setPlan(p.id, { enabled: v })} />
-              <Field
-                testID={`price-${p.id}`}
-                label="Price in KES (blank while undecided)"
-                value={prices[p.id] ?? (p.priceKes === null ? '' : String(p.priceKes))}
-                onChangeText={(v) => {
-                  setPrices({ ...prices, [p.id]: v })
-                  const n = v.trim() === '' ? null : Number(v)
-                  setPlan(p.id, { priceKes: n === null || Number.isNaN(n) ? (v.trim() === '' ? null : -1) : n })
-                }}
-                keyboardType="number-pad"
-              />
+              {p.priceUsdCents != null ? (
+                <Text testID={`price-note-${p.id}`} variant="small" muted>
+                  Priced at ${p.priceUsdCents / 100} a month. M-Pesa shows the shilling amount at the day’s exchange rate; card and PayPal charge the dollar price. The dollar price is set with the payment providers, not here.
+                </Text>
+              ) : (
+                <Field
+                  testID={`price-${p.id}`}
+                  label="Price in KES (blank while undecided)"
+                  value={prices[p.id] ?? (p.priceKes === null ? '' : String(p.priceKes))}
+                  onChangeText={(v) => {
+                    setPrices({ ...prices, [p.id]: v })
+                    const n = v.trim() === '' ? null : Number(v)
+                    setPlan(p.id, { priceKes: n === null || Number.isNaN(n) ? (v.trim() === '' ? null : -1) : n })
+                  }}
+                  keyboardType="number-pad"
+                />
+              )}
               <ToggleRow label="Disappearing chats" on={p.entitlements.disappearing} onChange={(v) => setPlan(p.id, { entitlements: { ...p.entitlements, disappearing: v } })} />
             </Panel>
           ))}

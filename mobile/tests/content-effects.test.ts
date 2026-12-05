@@ -29,11 +29,11 @@ afterEach(() => vi.useRealTimers())
 
 describe('what staff change shows up for members', () => {
   it('uses the configured price and refuses a plan that is switched off', () => {
-    const plans = getDb().content.plans.map((p) => (p.id === 'daily' ? { ...p, enabled: false } : p.id === 'monthly' ? { ...p, priceKes: 1800 } : p))
+    const plans = getDb().content.plans.map((p) => (p.id === 'base' ? { ...p, priceKes: 1800, priceUsdCents: null } : p))
     api.config.proposePlans(plans)
     as('R. Achieng')
     api.config.approvePlans()
-    expect(api.billing.createCheckout({ kind: 'plan', planId: 'monthly', autoRenew: true })).toMatchObject({ ok: true, value: { amountKes: 1800 } })
+    expect(api.billing.createCheckout({ kind: 'plan', planId: 'base', autoRenew: true })).toMatchObject({ ok: true, value: { amountKes: 1800 } })
     expect(api.billing.createCheckout({ kind: 'plan', planId: 'daily', autoRenew: false })).toMatchObject({ ok: false })
   })
 

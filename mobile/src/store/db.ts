@@ -57,7 +57,9 @@ export interface DbState {
   episodeSocial: { reactions: Record<string, -1 | 0 | 1>; comments: EpisodeComment[] }
   sessions: Session[]
   subscription: Subscription | null
-  checkout: { id: string; item: CheckoutItem; amountKes: number | null; createdAt: number } | null
+  /** Whether the free first month is still on offer, and today's shillings per dollar for showing the plan price in KES. */
+  billingInfo: { trialAvailable: boolean; kesPerUsd: number }
+  checkout: { id: string; item: CheckoutItem; amountKes: number | null; createdAt: number; /** The plan is free for the first month. */ trial?: boolean; amountUsdCents?: number | null } | null
   tickets: Ticket[]
   feedback: FeedbackItem[]
   notifications: AppNote[]
@@ -114,6 +116,7 @@ export function freshState(): DbState {
     episodeSocial: { reactions: {}, comments: [] },
     sessions: [],
     subscription: null,
+    billingInfo: { trialAvailable: true, kesPerUsd: 130 },
     checkout: null,
     tickets: [],
     feedback: [],

@@ -75,3 +75,18 @@ export function savingVsDaily(p: Pick<PlanDef, 'priceKes' | 'days'>, daily: Pick
   if (mine === null || base === null || mine >= base) return null
   return Math.round((1 - mine / base) * 100)
 }
+
+/** "$1", or "$1.50" when it isn't a whole dollar. */
+export function usd(cents: number): string {
+  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`
+}
+
+/** What a plan costs in shillings: from its dollar price at today's rate when it has one, rounded up to a whole shilling, else its own shilling price. */
+export function planKes(p: Pick<PlanDef, 'priceKes' | 'priceUsdCents'>, kesPerUsd: number): number | null {
+  return p.priceUsdCents != null ? Math.ceil((p.priceUsdCents * kesPerUsd) / 100) : p.priceKes
+}
+
+/** The price the way members read it: "$1 a month", or the shilling price for an older plan. */
+export function planPriceLabel(p: Pick<PlanDef, 'priceKes' | 'priceUsdCents' | 'period'>, kesText: string): string {
+  return p.priceUsdCents != null ? `${usd(p.priceUsdCents)} ${p.period.replace('per ', 'a ')}` : `${kesText} ${p.period}`
+}
