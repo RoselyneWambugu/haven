@@ -10,11 +10,11 @@ import { go } from '@/lib/nav'
 import { colors } from '@/theme'
 
 /**
- * A sign-in form for the web pages for therapists and staff: an email, a password, a Sign in button, then "or" and Continue with Google.
+ * A sign-in form: an email, a password, a Sign in button, then "or" and a Google button. It serves members (`login`), therapists (`portal`) and staff (`admin`).
  * `onFail` hears the code of a refusal first, such as 'mfa' or 'setup' for staff; return true to say it was handled.
  */
 export function SignInForm({ purpose, onNext, onFail }: {
-  purpose: 'portal' | 'admin'
+  purpose: 'login' | 'portal' | 'admin'
   onNext: (next: Exclude<SignInNext, 'redirecting'>) => void
   onFail?: (code: string | undefined) => boolean | void
 }) {
@@ -39,7 +39,7 @@ export function SignInForm({ purpose, onNext, onFail }: {
     <View testID={`${purpose}-sign-in-form`} style={{ gap: 10 }}>
       <Field testID={`${purpose}-email`} label="Email" placeholder="you@example.com" value={email} onChangeText={(v) => { setEmail(v); setError(null) }} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <Field testID={`${purpose}-password`} label="Password" value={password} onChangeText={(v) => { setPassword(v); setError(null) }} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" error={error} />
-      <Pressable testID={`${purpose}-forgot`} accessibilityRole="link" accessibilityLabel="Forgot password?" onPress={() => go(`/forgot-password?for=${purpose}`)} style={{ minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' }}>
+      <Pressable testID={`${purpose}-forgot`} accessibilityRole="link" accessibilityLabel="Forgot password?" onPress={() => go(purpose === 'login' ? '/forgot-password' : `/forgot-password?for=${purpose}`)} style={{ minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' }}>
         <Text variant="small" color={colors.mossDeep} style={{ textDecorationLine: 'underline' }}>
           Forgot password?
         </Text>
@@ -52,7 +52,7 @@ export function SignInForm({ purpose, onNext, onFail }: {
         </Text>
         <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
       </View>
-      <GoogleButton testID={`${purpose}-google`} purpose={purpose} label="Continue with Google" onFail={onFail} onNext={onNext} />
+      <GoogleButton testID={`${purpose}-google`} purpose={purpose} label={purpose === 'login' ? 'Sign in with Google' : 'Continue with Google'} onFail={onFail} onNext={onNext} />
     </View>
   )
 }
