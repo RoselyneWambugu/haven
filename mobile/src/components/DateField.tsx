@@ -19,6 +19,10 @@ export interface DateFieldProps {
   /** The latest and earliest dates that can be picked, as "YYYY-MM-DD". The latest is today unless given. */
   maxIso?: string
   minIso?: string
+  /** The month the calendar opens on when nothing is picked yet, as "YYYY-MM-DD". Defaults to 25 years ago, for a date of birth. */
+  openIso?: string
+  /** Shows a Clear link once a date is picked, for dates that are optional. */
+  onClear?: () => void
 }
 
 const isoToLocal = (iso: string): Date => {
@@ -30,15 +34,17 @@ const isoToLocal = (iso: string): Date => {
  * On a phone: a button that opens the phone's own date picker, a calendar on Android and a calendar in a sheet on iPhone.
  * Opens on a date 25 years ago, because a date of birth is far from today.
  */
-export function DateField({ label, value, onChange, error, hint, testID, maxIso, minIso = '1900-01-01' }: DateFieldProps) {
+export function DateField({ label, value, onChange, error, hint, testID, maxIso, minIso = '1900-01-01', openIso, onClear }: DateFieldProps) {
   const [open, setOpen] = useState(false)
   const picked = (() => {
     const p = parseDob(value)
     return p ? new Date(p.getUTCFullYear(), p.getUTCMonth(), p.getUTCDate()) : null
   })()
-  const start = picked ?? new Date(new Date().getFullYear() - 25, 5, 15)
   const max = maxIso ? isoToLocal(maxIso) : new Date()
   const min = isoToLocal(minIso)
+  // Never open outside the dates that can be picked.
+  const wanted = picked ?? (openIso ? isoToLocal(openIso) : new Date(new Date().getFullYear() - 25, 5, 15))
+  const start = wanted < min ? min : wanted > max ? max : wanted
   const [draft, setDraft] = useState<Date>(start)
 
   function show() {
@@ -61,9 +67,18 @@ export function DateField({ label, value, onChange, error, hint, testID, maxIso,
 
   return (
     <View style={{ gap: 6 }}>
-      <Text variant="small" muted>
-        {label}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text variant="small" muted>
+          {label}
+        </Text>
+        {onClear && picked ? (
+          <Pressable testID={testID ? `${testID}-clear` : undefined} accessibilityRole="button" accessibilityLabel={`Clear ${label}`} onPress={onClear} hitSlop={10}>
+            <Text variant="small" color={colors.mossDeep} style={{ textDecorationLine: 'underline' }}>
+              Clear
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
       <Pressable
         testID={testID}
         accessibilityRole="button"

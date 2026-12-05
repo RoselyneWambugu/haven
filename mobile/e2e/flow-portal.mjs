@@ -100,6 +100,21 @@ await step('calendar', async () => {
   await tid('pause-new').click()
   await shot('68-calendar')
 })
+await step('time-off-uses-calendar-date-boxes', async () => {
+  const iso = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+  // Date boxes, not typed text: they are real date inputs with a calendar.
+  if ((await tid('off-from').getAttribute('type')) !== 'date') throw new Error('From should be a date box')
+  if ((await tid('off-to').getAttribute('type')) !== 'date') throw new Error('To should be a date box')
+  const removes = page.getByRole('button', { name: 'Remove' })
+  const before = await removes.count()
+  await tid('off-from').fill(iso(40))
+  await tid('off-to').fill(iso(42))
+  await tid('add-off').click()
+  await page.waitForTimeout(500)
+  if ((await removes.count()) !== before + 1) throw new Error('the time off should be added')
+  if ((await tid('off-from').inputValue()) !== '') throw new Error('the boxes should clear after adding')
+  await removes.last().click()
+})
 await step('profile-refuses-contact', async () => {
   await tid('nav-profile').click()
   await tid('portal-profile').waitFor()

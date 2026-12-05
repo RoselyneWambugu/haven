@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { Button } from '@/components/Button'
 import { Field } from '@/components/Field'
+import { DateField } from '@/components/DateField'
+import { dobToIso, isoToDob } from '@/lib/identity'
+import { plusYearsIso, todayIso } from '@/lib/dates'
 import { Panel } from '@/components/Portal'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -22,7 +25,7 @@ export function LicenceRenewal() {
 
   async function send() {
     const exp = parseExpiry(expiry)
-    if (!exp) return setError('Write the expiry date as year-month-day, like 2028-03-31.')
+    if (!exp) return setError('Choose the new expiry date.')
     setBusy(true)
     const r = await submitLicenceRenewal(number, exp)
     setBusy(false)
@@ -50,7 +53,7 @@ export function LicenceRenewal() {
           </Text>
           <DocumentUpload kind="renewal" label="Renewed certificate" hint="PDF, JPEG or PNG, up to 5 MB. Only the clinical team can open it." />
           <Field testID="renew-number" label="Licence number" value={number} onChangeText={(v) => { setNumber(v); setError(null) }} />
-          <Field testID="renew-expiry" label="New expiry (year-month-day)" placeholder="2028-03-31" value={expiry} onChangeText={(v) => { setExpiry(v); setError(null) }} error={error} />
+          <DateField testID="renew-expiry" label="New expiry date" value={isoToDob(expiry)} onChange={(v) => { setExpiry(dobToIso(v)); setError(null) }} minIso={todayIso()} maxIso={plusYearsIso(15)} openIso={plusYearsIso(1)} error={error} />
           <View style={{ flexDirection: 'row' }}>
             <Button testID="renew-send" label="Send renewal" disabled={busy} onPress={send} />
           </View>

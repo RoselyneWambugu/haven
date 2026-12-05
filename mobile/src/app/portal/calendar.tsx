@@ -3,7 +3,9 @@ import { Pressable, ScrollView, View } from 'react-native'
 import { api } from '@/api'
 import { Button } from '@/components/Button'
 import { ToggleRow } from '@/components/Controls'
-import { Field } from '@/components/Field'
+import { DateField } from '@/components/DateField'
+import { dobToIso } from '@/lib/identity'
+import { plusYearsIso, todayIso } from '@/lib/dates'
 import { Panel, PortalPage, Stepper, useWide } from '@/components/Portal'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -45,7 +47,7 @@ export default function Calendar() {
   async function addTimeOff() {
     const a = parseDay(from)
     const b = parseDay(to || from)
-    if (a === null || b === null) return setError('Use the format DD/MM/YYYY.')
+    if (a === null || b === null) return setError('Choose the first day off.')
     const r = await api.portal.addTimeOff(a, b + 24 * 3600_000)
     if (!r.ok) return setError(r.error)
     setFrom('')
@@ -113,8 +115,8 @@ export default function Calendar() {
                 <Button size="sm" variant="ghost" label="Remove" onPress={() => api.portal.removeTimeOff(t.id)} />
               </View>
             ))}
-            <Field testID="off-from" label="From" placeholder="DD/MM/YYYY" value={from} onChangeText={setFrom} />
-            <Field testID="off-to" label="To (optional)" placeholder="DD/MM/YYYY" value={to} onChangeText={setTo} />
+            <DateField testID="off-from" label="From" value={from} onChange={(v) => { setFrom(v); setError(null) }} minIso={todayIso()} maxIso={plusYearsIso(2)} openIso={todayIso()} />
+            <DateField testID="off-to" label="To (optional)" value={to} onChange={(v) => { setTo(v); setError(null) }} onClear={() => setTo('')} minIso={dobToIso(from) || todayIso()} maxIso={plusYearsIso(2)} openIso={dobToIso(from) || todayIso()} />
             {error ? <Banner tone="clay">{error}</Banner> : null}
             <Button testID="add-off" variant="quiet" label="Add time off" icon="plus" onPress={addTimeOff} />
             <Text variant="caption" muted>

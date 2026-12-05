@@ -4,6 +4,9 @@ import { router } from 'expo-router'
 import { Button } from '@/components/Button'
 import { Check, Chip } from '@/components/Controls'
 import { Field } from '@/components/Field'
+import { DateField } from '@/components/DateField'
+import { dobToIso, isoToDob } from '@/lib/identity'
+import { plusYearsIso, todayIso } from '@/lib/dates'
 import { Panel } from '@/components/Portal'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -73,7 +76,7 @@ export function RemoteApply() {
   }
   async function submit() {
     const exp = parseExpiry(expiry)
-    if (!exp) return setError('Write the expiry date as year-month-day, like 2027-03-31.')
+    if (!exp) return setError('Choose the date your licence expires.')
     if (!gender) return setError('Choose one so members can filter by it.')
     setBusy(true)
     const r = await submitApplication({ name, title, gender, licenceNumber: licence, licenceExpiry: exp, consentPublic, consentConduct })
@@ -189,7 +192,7 @@ export function RemoteApply() {
           Registering body: Counsellors and Psychologists Board
         </Text>
         <Field testID="apply-licence" label="Licence number" value={licence} onChangeText={setLicence} />
-        <Field testID="apply-expiry" label="Licence expiry (year-month-day)" placeholder="2027-03-31" value={expiry} onChangeText={setExpiry} />
+        <DateField testID="apply-expiry" label="Licence expiry date" value={isoToDob(expiry)} onChange={(v) => setExpiry(dobToIso(v))} minIso={todayIso()} maxIso={plusYearsIso(15)} openIso={plusYearsIso(1)} hint="Pick it from the calendar." />
         <Panel title="Documents">
           <Text variant="small" muted>
             The clinical team checks these with the regulator. Only they can open them. PDF, JPEG or PNG, up to 5 MB each. A licence document is needed before you can be approved.
