@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 import { colors, font, radius } from '@/theme'
+import { Icon } from './Icon'
 import { Text } from './Text'
 
 export interface FieldProps extends Omit<TextInputProps, 'style'> {
@@ -14,8 +15,10 @@ export interface FieldProps extends Omit<TextInputProps, 'style'> {
   right?: React.ReactNode
 }
 
-export function Field({ label, hint, error, prefix, multiline, minHeight, hideLabel, right, onFocus, onBlur, ...rest }: FieldProps) {
+export function Field({ label, hint, error, prefix, multiline, minHeight, hideLabel, right, onFocus, onBlur, secureTextEntry, testID, ...rest }: FieldProps) {
   const [focused, setFocused] = useState(false)
+  // A password field gets an eye to show what was typed, and hide it again.
+  const [shown, setShown] = useState(false)
   return (
     <View style={{ gap: 6 }}>
       {hideLabel ? null : (
@@ -50,8 +53,23 @@ export function Field({ label, hint, error, prefix, multiline, minHeight, hideLa
             onBlur?.(e)
           }}
           style={[styles.input, multiline ? { paddingTop: 12, minHeight: minHeight ?? 110 } : null]}
+          testID={testID}
+          secureTextEntry={secureTextEntry && !shown}
           {...rest}
         />
+        {secureTextEntry ? (
+          <Pressable
+            testID={testID ? `${testID}-eye` : undefined}
+            accessibilityRole="button"
+            accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+            accessibilityState={{ selected: shown }}
+            hitSlop={8}
+            onPress={() => setShown((v) => !v)}
+            style={{ width: 36, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -8 }}
+          >
+            <Icon name={shown ? 'eye-off' : 'eye'} size={20} color={colors.muted} />
+          </Pressable>
+        ) : null}
         {right}
       </View>
       {error ? (

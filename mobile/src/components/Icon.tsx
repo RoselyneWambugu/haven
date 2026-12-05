@@ -24,6 +24,7 @@ const P: Record<string, string[]> = {
   dots: [],
   lock: ['M7 11h10a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2z', 'M8 11V8a4 4 0 0 1 8 0v3'],
   eye: ['M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'],
+  'eye-off': ['M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z', 'M4 4l16 16'],
   shield: ['M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z'],
   plus: ['M12 5v14M5 12h14'],
   close: ['M6 6l12 12M18 6L6 18'],
@@ -75,7 +76,7 @@ export function Icon({ name, size = 22, color = colors.ink, stroke = 1.8 }: { na
       {P[name].map((d, i) => (
         <Path key={i} d={d} stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
       ))}
-      {name === 'eye' && <Circle cx={12} cy={12} r={3} stroke={color} strokeWidth={stroke} />}
+      {(name === 'eye' || name === 'eye-off') && <Circle cx={12} cy={12} r={3} stroke={color} strokeWidth={stroke} />}
       {name === 'rocket' && <Circle cx={12} cy={9} r={1.4} fill={color} />}
     </Svg>
   )
