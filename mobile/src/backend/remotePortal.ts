@@ -10,6 +10,8 @@ import { supabase } from './client'
 import { stopPolling } from './remoteChat'
 import { syncForum } from './remoteForum'
 import { rpc, syncDirectory } from './remoteTherapists'
+import { setTherapistPhoto } from './remotePhoto'
+import type { PickedPhoto } from '@/lib/photoTypes'
 
 const OFFLINE = 'We couldn’t reach Echo. Check your connection and try again.'
 const ms = (iso: string): number => new Date(iso).getTime()
@@ -250,6 +252,10 @@ export const remotePortal = {
   removeTimeOff(id: string): void {
     mockPortal.removeTimeOff(id)
     settle(rpc('portal_remove_time_off', { p_id: id }))
+  },
+
+  async setPhoto(photo: PickedPhoto | null): Promise<Res> {
+    return setTherapistPhoto(photo)
   },
 
   async saveProfile(next: PortalProfile): Promise<Res> {

@@ -20,6 +20,7 @@ interface RemoteTherapist {
   licence_body: string
   licence_number: string
   licence_valid_to: number
+  photo_path?: string | null
   accepting_new: boolean
   rating_sum: number
   rating_count: number
@@ -78,6 +79,7 @@ function applyDirectory(): void {
       id: t.id, name: t.name, title: t.title, tone: t.tone, bio: t.bio, specialisations: t.specialisations, languages: t.languages, modes: t.modes, priceKes: t.price_kes,
       rating: baseCount ? baseSum / baseCount : 0, reviews: baseCount, licenceBody: t.licence_body, licenceNumber: t.licence_number, licenceValidTo: t.licence_valid_to,
       gender: t.gender, availability: t.availability, acceptingNew: t.accepting_new, takenStarts: t.taken,
+      photoUrl: t.photo_path ? supabase().storage.from('therapist-photos').getPublicUrl(t.photo_path).data.publicUrl : undefined,
     }
   })
   THERAPISTS.splice(0, THERAPISTS.length, ...list)

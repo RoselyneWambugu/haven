@@ -142,6 +142,15 @@ export const portal = {
   },
 
   // --- public profile (THR-4) ---
+  /** The demo keeps the picture for this visit only. The live service stores it. */
+  async setPhoto(photo: { uri: string } | null): Promise<Res> {
+    const p = getDb().portal
+    const t = THERAPISTS.find((x) => x.id === p?.therapistId)
+    if (!t) return { ok: false, error: 'Sign in first.' }
+    t.photoUrl = photo?.uri
+    update((s) => ({ directoryVersion: s.directoryVersion + 1 }))
+    return { ok: true, value: undefined }
+  },
   saveProfile(next: PortalProfile): Res {
     const bio = next.bio.trim()
     if (bio.length < 20) return { ok: false, error: 'Write a little more. A short bio helps members choose.', code: 'bio' }

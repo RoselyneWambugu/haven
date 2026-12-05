@@ -252,6 +252,8 @@ export interface Therapist {
   takenStarts?: number[]
   /** Set when staff suspend the therapist. They are hidden from the directory and can't be booked. */
   suspended?: boolean
+  /** The therapist's own picture. Only therapists have one; members have avatars. Until they add one, a drawn portrait is shown. */
+  photoUrl?: string
 }
 
 export type SessionStatus = 'booked' | 'completed' | 'cancelled' | 'missed'

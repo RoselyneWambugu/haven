@@ -46,6 +46,7 @@
       "expo-font",
       ["expo-local-authentication", { "faceIDPermission": "Echo uses Face ID to keep your conversations private." }],
       ["expo-splash-screen", { "backgroundColor": "#16201C", "image": "./assets/splash-icon.png", "imageWidth": 160 }],
+      ["expo-image-picker", { "photosPermission": "Echo uses your photos so you can choose a profile picture. Only therapists have one." }],
       ["expo-notifications", { "color": "#185844", "defaultChannel": "sessions" }]
     ]
   }

@@ -8,6 +8,7 @@ import { Field } from '@/components/Field'
 import { Icon } from '@/components/Icon'
 import { Panel, PortalPage, useWide } from '@/components/Portal'
 import { LicenceRenewal } from '@/components/LicenceRenewal'
+import { pickPhoto } from '@/lib/pickPhoto'
 import { REMOTE } from '@/backend/client'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -28,6 +29,7 @@ export default function Profile() {
   const TOPICS = useDb((s) => s.content.topics)
   const languages = useDb((s) => s.content.languages)
   const wide = useWide()
+  useDb((s) => s.directoryVersion) // the picture changes the directory entry
   const th = THERAPISTS.find((t) => t.id === p?.therapistId)
   const [bio, setBio] = useState(p?.profile.bio ?? '')
   const [specs, setSpecs] = useState<string[]>(p?.profile.specialisations ?? [])
@@ -35,9 +37,29 @@ export default function Profile() {
   const [modes, setModes] = useState<Mode[]>(p?.profile.modes ?? [])
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const [photoError, setPhotoError] = useState<string | null>(null)
   const money = useMoney()
   if (!p || !th) return null
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+
+  async function choosePhoto() {
+    setPhotoError(null)
+    const picked = await pickPhoto()
+    if (!picked) return
+    if ('error' in picked) return setPhotoError(picked.error)
+    setPhotoBusy(true)
+    const r = await api.portal.setPhoto(picked.photo)
+    setPhotoBusy(false)
+    if (!r.ok) setPhotoError(r.error)
+  }
+  async function removePhoto() {
+    setPhotoError(null)
+    setPhotoBusy(true)
+    const r = await api.portal.setPhoto(null)
+    setPhotoBusy(false)
+    if (!r.ok) setPhotoError(r.error)
+  }
 
   async function save() {
     const r = await api.portal.saveProfile({ bio, specialisations: specs, languages: langs, modes, priceKes: p!.profile.priceKes })
@@ -52,6 +74,24 @@ export default function Profile() {
       </Banner>
       <View style={{ flexDirection: wide ? 'row' : 'column', gap: 18, alignItems: 'flex-start' }}>
         <Panel style={{ flex: wide ? 3 : undefined, width: wide ? undefined : '100%' }}>
+          <View testID="profile-photo" style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <Portrait id={th.id} style={{ width: 84, height: 104, borderRadius: 22 }} label="Your profile picture" />
+            <View style={{ flex: 1, gap: 8 }}>
+              <Text variant="label">Profile picture</Text>
+              <Text variant="small" muted>
+                Members see this next to your name. A clear, friendly head-and-shoulders photo works best.
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                <Button testID="photo-choose" variant="quiet" label={photoBusy ? 'Saving…' : th.photoUrl ? 'Change picture' : 'Add a picture'} icon="plus" disabled={photoBusy} onPress={choosePhoto} />
+                {th.photoUrl ? <Button testID="photo-remove" variant="ghost" label="Remove" disabled={photoBusy} onPress={removePhoto} /> : null}
+              </View>
+            </View>
+          </View>
+          {photoError ? (
+            <Banner tone="clay" icon="shield">
+              {photoError}
+            </Banner>
+          ) : null}
           <Field testID="profile-bio" label="Short bio" value={bio} onChangeText={(v) => { setBio(v); setSaved(false) }} multiline minHeight={110} maxLength={400} />
           <Text variant="small" muted>
             Specialisations

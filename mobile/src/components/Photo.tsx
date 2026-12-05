@@ -1,7 +1,9 @@
-import { useId } from 'react'
-import { View, type ViewStyle } from 'react-native'
+import { useId, useState } from 'react'
+import { Image, View, type ViewStyle } from 'react-native'
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
+import { THERAPISTS } from '@/data/seed'
 import { lookFor, type Scene } from '@/lib/photos'
+import { useDb } from '@/store/db'
 
 /**
  * Pictures. Until real photographs are added, these are drawn scenes (misty forest, calm sea, soft window light, a candle, plants) in the
@@ -158,6 +160,23 @@ export function Portrait({ id, style, label }: { id: string; style?: ViewStyle; 
   const l = lookFor(id)
   const w = 100
   const h = 120
+  // A therapist's own picture, once they add one. Until then (or if it won't load) the drawn portrait stays.
+  const photoUrl = useDb((s) => (s.directoryVersion >= 0 ? THERAPISTS.find((t) => t.id === id)?.photoUrl : undefined))
+  const [failed, setFailed] = useState<string | null>(null)
+  if (photoUrl && failed !== photoUrl) {
+    return (
+      <View
+        testID="portrait-photo"
+        style={[{ overflow: 'hidden', backgroundColor: l.bg[0] }, style]}
+        accessibilityElementsHidden={!label}
+        importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
+        accessibilityLabel={label}
+        accessibilityRole={label ? 'image' : undefined}
+      >
+        <Image source={{ uri: photoUrl }} resizeMode="cover" onError={() => setFailed(photoUrl)} style={{ width: '100%', height: '100%' }} />
+      </View>
+    )
+  }
   return (
     <View
       style={[{ overflow: 'hidden', backgroundColor: l.bg[0] }, style]}

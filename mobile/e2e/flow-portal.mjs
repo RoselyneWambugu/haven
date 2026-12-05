@@ -1,7 +1,8 @@
 // Onboards, grants a demo plan, matches with a peer, and exercises blocked-message handling in chat.
 // Usage: node e2e/flow-portal.mjs <webroot> <outdir>
 import { chromium } from 'playwright-core'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { serve } from './serve.mjs'
 
 const [root, out] = process.argv.slice(2)
@@ -111,6 +112,24 @@ await step('profile-refuses-contact', async () => {
   await tid('profile-save').click()
   await page.waitForTimeout(200)
   if (!/Published/.test(await page.locator('body').innerText())) throw new Error('profile not published')
+})
+await step('therapist-adds-and-removes-a-profile-picture', async () => {
+  // A tiny picture is enough: the page shrinks whatever it is given.
+  const file = `${tmpdir()}/echo-test-photo.png`
+  writeFileSync(file, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC', 'base64'))
+  await tid('nav-profile').click()
+  await tid('portal-profile').waitFor()
+  if ((await tid('portrait-photo').count()) !== 0) throw new Error('no picture yet, so the drawn portrait should show')
+  await page.getByText('Add a picture').waitFor()
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), tid('photo-choose').click()])
+  await chooser.setFiles(file)
+  await tid('photo-remove').waitFor()
+  await page.getByText('Change picture').waitFor()
+  if ((await tid('portrait-photo').count()) < 1) throw new Error('the new picture should show')
+  await shot('69b-profile-picture')
+  await tid('photo-remove').click()
+  await page.getByText('Add a picture').waitFor()
+  if ((await tid('portrait-photo').count()) !== 0) throw new Error('the picture should be gone after Remove')
 })
 await step('forum-no-soliciting', async () => {
   await tid('nav-forum').click()
