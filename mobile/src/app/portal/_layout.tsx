@@ -5,23 +5,24 @@ import { router, Slot, useSegments } from 'expo-router'
 import { api } from '@/api'
 import { Badge } from '@/components/Controls'
 import { DashboardFrame, type NavItem } from '@/components/Frame'
+import type { IconName } from '@/components/Icon'
 import { Text } from '@/components/Text'
 import { THERAPISTS } from '@/data/seed'
 import { useDb } from '@/store/db'
 import { colors } from '@/theme'
 
-const NAV: { key: string; label: string; path: string }[] = [
-  { key: 'today', label: 'Today', path: '/portal/today' },
-  { key: 'inbox', label: 'Inbox', path: '/portal/inbox' },
-  { key: 'calendar', label: 'Calendar', path: '/portal/calendar' },
-  { key: 'sessions', label: 'Sessions', path: '/portal/sessions' },
-  { key: 'forum', label: 'Forum', path: '/portal/forum' },
-  { key: 'groups', label: 'Group chats', path: '/portal/groups' },
-  { key: 'events', label: 'Events', path: '/portal/events' },
-  { key: 'notifications', label: 'Notifications', path: '/portal/notifications' },
-  { key: 'earnings', label: 'Earnings', path: '/portal/earnings' },
-  { key: 'profile', label: 'Profile', path: '/portal/profile' },
-  { key: 'help', label: 'Help', path: '/portal/help' },
+const NAV: { key: string; label: string; path: string; icon: IconName }[] = [
+  { key: 'today', label: 'Today', path: '/portal/today', icon: 'home' },
+  { key: 'inbox', label: 'Inbox', path: '/portal/inbox', icon: 'chats' },
+  { key: 'calendar', label: 'Calendar', path: '/portal/calendar', icon: 'cal' },
+  { key: 'sessions', label: 'Sessions', path: '/portal/sessions', icon: 'video' },
+  { key: 'forum', label: 'Forum', path: '/portal/forum', icon: 'forum' },
+  { key: 'groups', label: 'Group chats', path: '/portal/groups', icon: 'heart' },
+  { key: 'events', label: 'Events', path: '/portal/events', icon: 'ticket' },
+  { key: 'notifications', label: 'Notifications', path: '/portal/notifications', icon: 'bell' },
+  { key: 'earnings', label: 'Earnings', path: '/portal/earnings', icon: 'wallet' },
+  { key: 'profile', label: 'Profile', path: '/portal/profile', icon: 'person' },
+  { key: 'help', label: 'Help', path: '/portal/help', icon: 'help' },
 ]
 const PUBLIC = new Set(['sign-in', 'apply'])
 
@@ -46,7 +47,7 @@ export default function PortalLayout() {
   // Session screens take the whole window, so the live call is not crowded by navigation.
   const bare = !signedIn || page === 'session'
   const items: NavItem[] = NAV.map((n) => ({
-    key: n.key, label: n.label, testID: `nav-${n.key}`, dot: (n.key === 'inbox' && unread > 0) || (n.key === 'notifications' && noteCount > 0),
+    key: n.key, label: n.label, icon: n.icon, testID: `nav-${n.key}`, dot: (n.key === 'inbox' && unread > 0) || (n.key === 'notifications' && noteCount > 0),
     accessibilityLabel: n.key === 'inbox' && unread ? `Inbox, ${unread} unread` : n.key === 'notifications' && noteCount ? `Notifications, ${noteCount} new` : n.label, onPress: () => router.push(n.path as never),
   }))
   const active = page === 'wrap-up' ? 'sessions' : page
@@ -73,7 +74,7 @@ export default function PortalLayout() {
     ) : null
 
   return (
-    <DashboardFrame brand="echo" tagline="Therapist portal" items={items} active={active} user={user} showNav={!bare}>
+    <DashboardFrame brand="echo" tagline="Therapist portal" items={items} active={active} user={user} showNav={!bare} bottomKeys={['today', 'inbox', 'calendar', 'sessions']}>
       <Slot />
     </DashboardFrame>
   )

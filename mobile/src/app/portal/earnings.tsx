@@ -4,7 +4,7 @@ import { api } from '@/api'
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Controls'
 import { Field } from '@/components/Field'
-import { Panel, PortalPage, Stat } from '@/components/Portal'
+import { Panel, PortalPage, Stat, useWide } from '@/components/Portal'
 import { Sheet } from '@/components/Sheet'
 import { Banner } from '@/components/Surfaces'
 import { Text } from '@/components/Text'
@@ -30,6 +30,7 @@ export default function Earnings() {
   const [error, setError] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
   if (!p) return null
+  const wide = useWide()
   const e = api.portal.earnings()
 
   async function statement() {
@@ -49,33 +50,54 @@ export default function Earnings() {
       </View>
       {REMOTE ? <Withdraw refreshKey={p.sessions.length} /> : null}
       <Panel title="Sessions">
-        <View style={{ flexDirection: 'row', paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: colors.line }}>
-          {['Date', 'Client', 'Gross', 'Fee', 'Net'].map((h, i) => (
-            <Text key={h} variant="caption" muted bold style={{ flex: i === 1 ? 2 : 1 }}>
-              {h}
-            </Text>
-          ))}
-        </View>
-        {e.rows.map((r) => (
-          <View key={r.id} testID={`earn-${r.id}`} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
-            <Text variant="small" style={{ flex: 1 }}>
-              {dayShort(r.at)}
-            </Text>
-            <Text variant="small" style={{ flex: 2 }} numberOfLines={1}>
-              {r.client} · {MODE[r.mode as keyof typeof MODE]}
-              {r.label ? ` · ${r.label}` : ''}
-            </Text>
-            <Text variant="small" style={{ flex: 1 }}>
-              {money(r.gross)}
-            </Text>
-            <Text variant="small" style={{ flex: 1 }}>
-              {money(r.fee)}
-            </Text>
-            <Text variant="small" bold style={{ flex: 1 }}>
-              {money(r.net)}
-            </Text>
+        {wide ? (
+          <>
+          <View style={{ flexDirection: 'row', paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+            {['Date', 'Client', 'Gross', 'Fee', 'Net'].map((h, i) => (
+              <Text key={h} variant="caption" muted bold style={{ flex: i === 1 ? 2 : 1 }}>
+                {h}
+              </Text>
+            ))}
           </View>
-        ))}
+          {e.rows.map((r) => (
+            <View key={r.id} testID={`earn-${r.id}`} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
+              <Text variant="small" style={{ flex: 1 }}>
+                {dayShort(r.at)}
+              </Text>
+              <Text variant="small" style={{ flex: 2 }} numberOfLines={1}>
+                {r.client} · {MODE[r.mode as keyof typeof MODE]}
+                {r.label ? ` · ${r.label}` : ''}
+              </Text>
+              <Text variant="small" style={{ flex: 1 }}>
+                {money(r.gross)}
+              </Text>
+              <Text variant="small" style={{ flex: 1 }}>
+                {money(r.fee)}
+              </Text>
+              <Text variant="small" bold style={{ flex: 1 }}>
+                {money(r.net)}
+              </Text>
+            </View>
+          ))}
+          </>
+        ) : (
+          e.rows.map((r) => (
+            <View key={r.id} testID={`earn-${r.id}`} style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.line, gap: 2 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                <Text variant="small" bold style={{ flex: 1 }}>
+                  {r.client} · {MODE[r.mode as keyof typeof MODE]}
+                  {r.label ? ` · ${r.label}` : ''}
+                </Text>
+                <Text variant="small" bold>
+                  {money(r.net)}
+                </Text>
+              </View>
+              <Text variant="caption" muted>
+                {dayShort(r.at)} · Gross {money(r.gross)} · Fee {money(r.fee)}
+              </Text>
+            </View>
+          ))
+        )}
       </Panel>
       <Panel title="Payout">
         <Text variant="body">{p.payout.method}</Text>

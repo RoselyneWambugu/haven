@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { Platform, Pressable, ScrollView, View } from 'react-native'
 import { replace } from '@/lib/nav'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors } from '@/theme'
 import { LogoMark } from './Art'
 import { EdgeBlooms } from './Botanicals'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
+import { Sheet } from './Sheet'
 import { useWide } from './Portal'
 import { Text } from './Text'
 
@@ -16,6 +18,8 @@ export interface NavItem {
   accessibilityLabel?: string
   /** A small orange dot, for something that needs attention. */
   dot?: boolean
+  /** The icon on the phone's bottom bar and in its More sheet. */
+  icon?: IconName
 }
 
 /**
@@ -24,7 +28,7 @@ export interface NavItem {
  * Pages without navigation (sign-in, a live session) get the header only.
  */
 export function DashboardFrame({
-  brand, tagline, dark, items, active, user, showNav, children, homeHref,
+  brand, tagline, dark, items, active, user, showNav, children, homeHref, bottomKeys,
 }: {
   brand: string
   tagline?: string
@@ -37,7 +41,10 @@ export function DashboardFrame({
   children: React.ReactNode
   /** Where the logo takes you. Defaults to the public front page: the landing page on the web, the welcome screen on a phone. */
   homeHref?: string
+  /** On a phone, put these sections on a bar along the bottom (like the member app) and the rest behind a More button. */
+  bottomKeys?: string[]
 }) {
+  const [more, setMore] = useState(false)
   const insets = useSafeAreaInsets()
   const wide = useWide()
   const fg = dark ? colors.paper : colors.ink
@@ -93,6 +100,73 @@ export function DashboardFrame({
           <EdgeBlooms top />
           {children}
         </View>
+      </View>
+    )
+  }
+
+  if (showNav && bottomKeys) {
+    const main = bottomKeys.map((k) => items.find((n) => n.key === k)).filter((n): n is NavItem => !!n)
+    const rest = items.filter((n) => !bottomKeys.includes(n.key))
+    const inMore = rest.some((n) => n.key === active)
+    const moreDot = rest.some((n) => n.dot)
+    const Tab = ({ testID, label, icon, on, dot, onPress, accessibilityLabel }: { testID?: string; label: string; icon: IconName; on: boolean; dot?: boolean; onPress: () => void; accessibilityLabel?: string }) => (
+      <Pressable testID={testID} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={accessibilityLabel ?? label} onPress={onPress} style={{ flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+        <View style={{ height: 3, width: 24, borderRadius: 2, backgroundColor: on ? colors.moss : 'transparent', marginBottom: 2 }} />
+        <View>
+          <Icon name={icon} size={22} color={on ? colors.ink : colors.mocha} />
+          {dot ? <View style={{ position: 'absolute', top: -2, right: -5, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.sun }} /> : null}
+        </View>
+        <Text variant="caption" bold={on} color={on ? colors.ink : colors.mocha}>
+          {label}
+        </Text>
+      </Pressable>
+    )
+    return (
+      <View testID="phone-frame" style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 6, backgroundColor: bar, borderBottomWidth: dark ? 0 : 1, borderBottomColor: colors.line }}>
+          <Pressable testID="frame-home" accessibilityRole="link" accessibilityLabel={`${brand}, back to the home page`} onPress={() => replace(home)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
+            <LogoMark size={32} />
+            <Text variant="h3" color={fg}>
+              {brand}
+            </Text>
+            {tagline ? (
+              <Text variant="small" color={muted}>
+                {tagline}
+              </Text>
+            ) : null}
+          </Pressable>
+        </View>
+        <View style={{ flex: 1, overflow: 'hidden' }}>
+          <EdgeBlooms top />
+          {children}
+        </View>
+        <View testID="bottom-nav" accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: bar, borderTopWidth: 1, borderTopColor: colors.line, paddingHorizontal: 6, paddingBottom: insets.bottom }}>
+          {main.map((n) => (
+            <Tab key={n.key} testID={n.testID} label={n.label} icon={n.icon ?? 'dots'} on={active === n.key} dot={n.dot} accessibilityLabel={n.accessibilityLabel} onPress={n.onPress} />
+          ))}
+          <Tab testID="nav-more" label="More" icon="dots" on={inMore} dot={moreDot} accessibilityLabel={moreDot ? 'More, something needs attention' : 'More'} onPress={() => setMore(true)} />
+        </View>
+        <Sheet visible={more} onClose={() => setMore(false)} testID="more-sheet" title="More">
+          {rest.map((n) => (
+            <Pressable
+              key={n.key}
+              testID={n.testID}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active === n.key }}
+              accessibilityLabel={n.accessibilityLabel ?? n.label}
+              onPress={() => { setMore(false); n.onPress() }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 14, borderRadius: 18, backgroundColor: active === n.key ? colors.lichen : colors.milk, borderWidth: 1, borderColor: colors.line }}
+            >
+              <Icon name={n.icon ?? 'dots'} size={22} color={colors.ink} />
+              <Text variant="label" style={{ flex: 1 }}>
+                {n.label}
+              </Text>
+              {n.dot ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.sun }} /> : null}
+              <Icon name="chevron" size={16} color={colors.muted} />
+            </Pressable>
+          ))}
+          {user ? <View style={{ paddingTop: 12, gap: 8, borderTopWidth: 1, borderTopColor: colors.line }}>{user}</View> : null}
+        </Sheet>
       </View>
     )
   }
